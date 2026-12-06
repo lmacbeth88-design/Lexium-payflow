@@ -1,21 +1,21 @@
 {
   "name": "lexium-payflow",
-  "version": "0.1.0",
   "private": true,
-  "packageManager": "pnpm@9.12.0",
-  "scripts": {
-    "dev": "corepack pnpm --filter @lexium/admin-dashboard dev --hostname 127.0.0.1 --port 3000",
-    "dev:dashboard": "corepack pnpm --filter @lexium/admin-dashboard dev --hostname 127.0.0.1 --port 3000",
-    "dev:backend": "corepack pnpm --filter @lexium-payflow/core-backend dev --hostname 127.0.0.1 --port 3001",
-    "start:dashboard": "corepack pnpm --filter @lexium/admin-dashboard start --hostname 127.0.0.1 --port 3000",
-    "start:backend": "corepack pnpm --filter @lexium-payflow/core-backend start --hostname 127.0.0.1 --port 3001",
-    "build": "corepack pnpm --filter @lexium/admin-dashboard build && corepack pnpm --filter @lexium-payflow/core-backend build",
-    "typecheck": "corepack pnpm -r typecheck",
-    "test": "corepack pnpm --filter @lexium/shared-contracts test && corepack pnpm --filter @lexium/ai-agent-engine test && corepack pnpm --filter @lexium-payflow/core-backend test && corepack pnpm --filter @lexium/admin-dashboard test"
+  "description": "PayFlow - Agente no-custodial de cobranza y conciliación para escuelas (México, CoDi/Pey)",
+  "engines": {
+    "node": ">=22"
   },
-  "pnpm": {
-    "overrides": {
-      "postcss": "^8.5.33"
-    }
-  }
+  "scripts": {
+    "backend:install": "cd apps/core-backend && python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt",
+    "backend:dev": "cd apps/core-backend && source .venv/bin/activate && uvicorn src.main:app --reload --port 4000",
+    "backend:start": "cd apps/core-backend && source .venv/bin/activate && uvicorn src.main:app --port 4000",
+    "backend:migrate": "cd apps/core-backend && source .venv/bin/activate && python3 -c \"from src.database import create_db_and_tables; create_db_and_tables()\"",
+    "agent": "cd apps/ai-agent-engine && pnpm dev",
+    "dashboard": "cd apps/admin-dashboard && pnpm dev"
+  },
+  "workspaces": [
+    "apps/ai-agent-engine",
+    "apps/admin-dashboard",
+    "packages/shared-contracts"
+  ]
 }

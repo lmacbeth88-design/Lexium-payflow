@@ -72,16 +72,16 @@ function Sidebar({
       <aside
         data-print-hide
         className={cn(
-          "fixed inset-y-0 left-0 z-50 flex w-[276px] flex-col bg-ink text-ink-foreground transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0",
+          "fixed inset-y-0 left-0 z-50 flex w-[276px] flex-col text-foreground transition-transform duration-300 lg:sticky lg:top-0 lg:h-screen lg:translate-x-0 border-r border-border",
           open ? "translate-x-0" : "-translate-x-full",
         )}
       >
-        <div className="flex h-16 items-center justify-between border-b border-white/10 px-5">
+        <div className="flex h-16 items-center justify-between border-b border-border px-5">
           <BrandMark />
           <button
             type="button"
             onClick={onClose}
-            className="grid size-8 place-items-center rounded-md text-ink-muted transition-colors hover:bg-white/10 hover:text-ink-foreground lg:hidden"
+            className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground lg:hidden"
           >
             <X className="size-4" />
             <span className="sr-only">Cerrar menú</span>
@@ -91,31 +91,31 @@ function Sidebar({
         <div className="px-3 pt-4">
           <button
             type="button"
-            className="w-full rounded-lg border border-white/10 bg-white/[0.045] p-3 text-left transition-colors hover:bg-white/[0.075]"
+            className="w-full rounded-lg border border-border bg-surface p-3 text-left transition-colors hover:bg-surface-strong"
           >
-            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-ink-muted">
+            <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Escuela activa
             </p>
             <div className="mt-1.5 flex items-center justify-between gap-3">
               <div className="min-w-0">
-                <p className="truncate text-sm font-semibold">
+                <p className="truncate text-sm font-semibold text-foreground">
                   Colegio Benito Juárez
                 </p>
-                <p className="mt-0.5 truncate text-xs text-ink-muted">
+                <p className="mt-0.5 truncate text-xs text-muted-foreground">
                   Campus Centro · 2026-2027
                 </p>
               </div>
-              <ChevronDown className="size-4 shrink-0 text-ink-muted" />
+              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
             </div>
           </button>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-5">
-          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-ink-muted">
+          <p className="px-3 pb-2 text-[10px] font-semibold uppercase tracking-[0.18em] text-muted-foreground">
             Operación
           </p>
           <ul className="space-y-1">
-            {NAV_ITEMS.map((item) => {
+            {NAV_ITEMS.map((item, index) => {
               const active =
                 item.href === "/"
                   ? pathname === "/"
@@ -124,37 +124,41 @@ function Sidebar({
               const Icon = item.icon;
               return (
                 <li key={item.href}>
-                  <Link
-                    href={item.href}
-                    aria-current={active ? "page" : undefined}
-                    className={cn(
-                      "group relative flex items-center gap-3 rounded-md px-3 py-2.5 text-sm font-medium transition-colors",
-                      active
-                        ? "bg-white/10 text-white"
-                        : "text-ink-muted hover:bg-white/[0.06] hover:text-ink-foreground",
-                    )}
-                  >
-                    <span
-                      aria-hidden
+                  <div className="">
+                    <Link
+                      href={item.href}
+                      aria-current={active ? "page" : undefined}
                       className={cn(
-                        "absolute inset-y-2 left-0 w-0.5 rounded-full bg-accent transition-opacity",
-                        active ? "opacity-100" : "opacity-0",
+                        "block",
+                        active
+                          ? "bg-primary/30 text-primary border border-primary/40 shadow-[0_0_20px_rgba(134,160,255,0.3)]"
+                          : "",
                       )}
-                    />
-                    <Icon className="size-4 shrink-0" />
-                    <span>{item.label}</span>
-                  </Link>
+                    >
+                      <span
+                        aria-hidden
+                        className={cn(
+                          "absolute inset-y-2 left-0 w-0.5 rounded-full bg-primary transition-opacity",
+                          active ? "opacity-100" : "opacity-0",
+                        )}
+                      />
+                      <Icon className="size-4 shrink-0 text-muted-foreground" />
+                      <span className={active ? "text-primary font-semibold" : "inherit"}>
+                        {item.label}
+                      </span>
+                    </Link>
+                  </div>
                 </li>
               );
             })}
           </ul>
 
-          <div className="mt-7 rounded-lg border border-white/10 bg-gradient-to-br from-white/[0.08] to-white/[0.02] p-4">
-            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-accent">
+          <div className="mt-7 rounded-lg border border-border bg-surface p-4">
+            <div className="flex items-center gap-2 text-[10px] font-semibold uppercase tracking-[0.16em] text-primary">
               <Sparkles className="size-3.5" />
               Corte de noviembre
             </div>
-            <p className="mt-2 text-xs leading-5 text-ink-muted">
+            <p className="mt-2 text-xs leading-5 text-muted-foreground">
               8 solicitudes activas. 2 pagos esperan conciliación.
             </p>
             <Button
@@ -171,20 +175,22 @@ function Sidebar({
           </div>
         </nav>
 
-        <div className="border-t border-white/10 p-3">
+        <div className="border-t border-border p-3">
           <div className="flex items-center gap-3 rounded-lg px-2 py-2">
-            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-accent/20 font-mono text-xs font-bold text-accent">
+            <div className="grid size-9 shrink-0 place-items-center rounded-full bg-primary/10 font-mono text-xs font-bold text-primary">
               AL
             </div>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">Ana Lozano</p>
-              <p className="truncate text-xs text-ink-muted">
+              <p className="truncate text-sm font-medium text-foreground">
+                Ana Lozano
+              </p>
+              <p className="truncate text-xs text-muted-foreground">
                 Administración escolar
               </p>
             </div>
             <button
               type="button"
-              className="grid size-8 place-items-center rounded-md text-ink-muted transition-colors hover:bg-white/10 hover:text-ink-foreground"
+              className="grid size-8 place-items-center rounded-md text-muted-foreground transition-colors hover:bg-surface hover:text-foreground"
             >
               <LogOut className="size-4" />
               <span className="sr-only">Cerrar sesión</span>

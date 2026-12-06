@@ -40,11 +40,13 @@ import {
   formatPeriod,
 } from "@/lib/format";
 import { getAlerts, getMetrics, getTransactionRows } from "@/lib/metrics";
-import { dashboardData, CURRENT_PERIOD } from "@/lib/mock-data";
+import { obtenerDashboardData } from "@/lib/api";
 
 export const metadata: Metadata = {
   title: "Resumen",
 };
+
+const CURRENT_PERIOD = "2026-11";
 
 const alertIcons = {
   danger: AlertTriangle,
@@ -54,7 +56,48 @@ const alertIcons = {
   neutral: Clock3,
 };
 
-export default function DashboardPage() {
+export default async function DashboardPage() {
+  const dashboardData = await obtenerDashboardData();
+
+  // Si el backend no responde, mostrar banner de error y usar datos vacíos
+  if (dashboardData.backendError) {
+    return (
+      <div className="space-y-6">
+        <PageHeader
+          eyebrow="Sistema"
+          title="Resumen de cobranza"
+          description="Panel operativo de cobranza escolar"
+        />
+        <div
+          className="rounded-lg border border-destructive/50 bg-destructive/10 p-4"
+          role="alert"
+        >
+          <div className="flex items-start gap-3">
+            <AlertTriangle className="size-5 shrink-0 text-destructive" />
+            <div className="min-w-0 flex-1">
+              <h3 className="text-sm font-semibold text-destructive">
+                Backend no disponible
+              </h3>
+              <p className="mt-1 text-xs text-destructive/80">
+                {dashboardData.backendError}
+              </p>
+              <p className="mt-2 text-xs text-destructive/80">
+                Asegúrate de que uvicorn esté corriendo en
+                <code className="font-mono text-xs">
+                  http://localhost:4000
+                </code>
+                y vuelve a cargar la página.
+              </p>
+            </div>
+          </div>
+        </div>
+        <div className="text-center py-12 text-muted-foreground">
+          <p>El dashboard mostrará datos reales una vez el backend esté disponible.</p>
+        </div>
+      </div>
+    );
+  }
+
   const metrics = getMetrics(dashboardData);
   const alerts = getAlerts(dashboardData);
   const recentTransactions = getTransactionRows(dashboardData)
@@ -159,7 +202,7 @@ export default function DashboardPage() {
               >
                 <div className="grid size-[104px] place-items-center rounded-full bg-surface text-center">
                   <div>
-                    <p className="font-numeric text-2xl font-semibold">
+                    <p className="font-numeric text-2xl font-semibold text-primary">
                       {formatPercent(metrics.collectionRate, 0)}
                     </p>
                     <p className="text-[10px] uppercase tracking-[0.14em] text-muted-foreground">
@@ -196,7 +239,9 @@ export default function DashboardPage() {
                   className="flex items-center justify-between gap-3 px-3.5 py-2.5 text-sm"
                 >
                   <dt className="text-muted-foreground">{label}</dt>
-                  <dd className="font-numeric font-semibold">{value}</dd>
+                  <dd className="font-numeric font-semibold text-primary">
+                    {value}
+                  </dd>
                 </div>
               ))}
             </dl>
@@ -236,7 +281,7 @@ export default function DashboardPage() {
                 {recentTransactions.map(({ transaction, studentName }) => (
                   <TableRow key={transaction.id}>
                     <TableCell>
-                      <p className="font-medium">
+                      <p className="font-medium text-foreground">
                         {studentName ?? transaction.payerName ?? "Sin identificar"}
                       </p>
                       <p className="text-xs text-muted-foreground">
@@ -249,7 +294,7 @@ export default function DashboardPage() {
                     <TableCell className="uppercase text-xs font-semibold text-muted-foreground">
                       {transaction.method}
                     </TableCell>
-                    <TableCell className="font-numeric text-right font-semibold">
+                    <TableCell className="font-numeric text-right font-semibold text-primary">
                       {formatMoney(transaction.amountCents)}
                     </TableCell>
                     <TableCell>
@@ -266,9 +311,9 @@ export default function DashboardPage() {
               </TableBody>
             </Table>
           </CardContent>
-          <CardFooter className="justify-between text-xs text-muted-foreground">
+          <CardFooter className="justify-between text-xs text-muted-foreground border-t border-border">
             <span>Mostrando 5 movimientos confirmados</span>
-            <span className="font-numeric">
+            <span className="font-numeric text-primary">
               {formatMoney(
                 recentTransactions.reduce(
                   (sum, row) => sum + row.transaction.amountCents,
@@ -293,7 +338,7 @@ export default function DashboardPage() {
                 <Link
                   key={alert.title}
                   href={alert.href}
-                  className="group flex items-start gap-3 rounded-md border border-border p-3.5 transition-colors hover:border-border-strong hover:bg-muted/50"
+                  className="group flex items-start gap-3 rounded-md border border-border p-3.5 transition-colors hover:border-primary/40 hover:bg-surface"
                 >
                   <span
                     className={
@@ -307,7 +352,7 @@ export default function DashboardPage() {
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block text-sm font-semibold">
+                    <span className="block text-sm font-semibold text-foreground">
                       {alert.title}
                     </span>
                     <span className="mt-0.5 block text-xs leading-5 text-muted-foreground">

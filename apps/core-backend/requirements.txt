@@ -1,0 +1,5 @@
+fastapi==0.165.2
+sqlmodel==0.0.50
+uvicorn==0.55.0
+standardwebhooks==1.4.2
+python-dotenv==1.2.4

@@ -1,24 +1,13 @@
 {
   "name": "@lexium/shared-contracts",
-  "version": "0.0.0",
+  "version": "0.1.0",
   "private": true,
   "type": "module",
-  "main": "./src/index.ts",
-  "module": "./src/index.ts",
-  "types": "./src/index.ts",
+  "description": "Contrato compartido entre la Máquina A y la Máquina B. Se cambia solo de común acuerdo.",
   "exports": {
-    ".": "./src/index.ts",
-    "./*": "./src/*.ts"
-  },
-  "scripts": {
-    "typecheck": "tsc --noEmit",
-    "test": "vitest run --passWithNoTests"
+    ".": "./src/index.ts"
   },
   "dependencies": {
-    "zod": "^3.25.76"
-  },
-  "devDependencies": {
-    "typescript": "^5.6.3",
-    "vitest": "^2.1.8"
+    "zod": "^3.24.2"
   }
 }

@@ -33,7 +33,7 @@ export function KpiCard({
   return (
     <div
       className={cn(
-        "group relative overflow-hidden rounded-lg border border-border bg-surface p-5 shadow-[0_1px_2px_oklch(0.2_0.02_245_/_0.04)]",
+        "group relative overflow-hidden rounded-lg border border-border p-5 shadow-[0_1px_2px_oklch(0.2_0.02_245_/_0.06)]",
         className,
       )}
     >
@@ -50,7 +50,7 @@ export function KpiCard({
           <Icon className="size-4" aria-hidden />
         </span>
       </div>
-      <p className="font-numeric mt-4 text-3xl font-semibold text-foreground">
+      <p className="font-numeric mt-4 text-3xl font-semibold text-primary">
         {value}
       </p>
       <div className="mt-2 flex flex-wrap items-center gap-2 text-xs">

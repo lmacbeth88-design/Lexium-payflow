@@ -1,0 +1,681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PayFlow Dashboard — Muestra Glasmorfismo</title>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+
+    :root {
+      /* Paleta: grises, blancos y letras azules */
+      --azul-primary: #2563eb;
+      --azul-hover: #1d4ed8;
+      --azul-soft: #eff6ff;
+      --azul-border: #bfdbfe;
+
+      --gris-bg: #f3f4f6;
+      --gris-surface: #ffffff;
+      --gris-card: rgba(255, 255, 255, 0.6);
+      --gris-border: rgba(255, 255, 255, 0.4);
+      --gris-text: #1f2937;
+      --gris-muted: #6b7280;
+
+      /* Sombra glasmorfismo */
+      --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Inter', sans-serif;
+      background:
+        linear-gradient(135deg, #e5e7eb 0%, #f9fafb 100%),
+        url("data:image/svg+xml,%3Csvg width='60' height='60' viewBox='0 0 60 60' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' fill-rule='evenodd'%3E%3Cg fill='%23d1d5db' fill-opacity='0.3'%3E%3Cpath d='M36 34v-4h-2v4h-4v2h4v4h2v-4h4v-2h-4zm0-30V0h-2v4h-4v2h4v4h2V6h4V4h-4zM6 34v-4H4v4H0v2h4v4h2v-4h4v-2H6zM6 4V0H4v4H0v2h4v4h2V6h4V4H6z'/%3E%3C/g%3E%3C/g%3E%3C/svg%3E");
+      min-height: 100vh;
+      color: var(--gris-text);
+    }
+
+    /* ========== SIDEBAR GLASMORFISMO ========== */
+    .sidebar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 260px;
+      height: 100vh;
+      backdrop-filter: blur(16px) saturate(180%);
+      -webkit-backdrop-filter: blur(16px) saturate(180%);
+      background: rgba(255, 255, 255, 0.55);
+      border-right: 1px solid var(--gris-border);
+      box-shadow: var(--glass-shadow);
+      z-index: 50;
+      display: flex;
+      flex-direction: column;
+      padding: 1.5rem 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      margin-bottom: 2rem;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--azul-primary), var(--azul-hover));
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-weight: 700;
+      font-size: 1.1rem;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+
+    .brand-text {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--azul-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .nav {
+      list-style: none;
+      flex: 1;
+      overflow-y: auto;
+    }
+
+    .nav li {
+      margin-bottom: 0.4rem;
+    }
+
+    .nav a {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      padding: 0.75rem 1rem;
+      border-radius: 10px;
+      color: var(--gris-muted);
+      text-decoration: none;
+      font-size: 0.9rem;
+      font-weight: 500;
+      transition: all 0.2s ease;
+      border: 1px solid transparent;
+    }
+
+    .nav a:hover {
+      background: rgba(37, 99, 235, 0.08);
+      color: var(--azul-primary);
+      border-right: 3px solid var(--azul-primary);
+      padding-right: 0.75rem;
+    }
+
+    .nav a.active {
+      background: var(--azul-soft);
+      color: var(--azul-primary);
+      border: 1px solid var(--azul-border);
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.15);
+    }
+
+    .nav-icon {
+      width: 20px;
+      text-align: center;
+    }
+
+    /* ========== CONTENIDO PRINCIPAL ========== */
+    .main {
+      margin-left: 260px;
+      padding: 2rem;
+      max-width: 1400px;
+    }
+
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 2rem;
+    }
+
+    .page-title {
+      font-size: 1.5rem;
+      font-weight: 700;
+      color: var(--azul-primary);
+    }
+
+    .page-subtitle {
+      color: var(--gris-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* ========== KPI CARDS GLASMORFISMO ========== */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .kpi-card {
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--gris-border);
+      border-radius: 16px;
+      padding: 1.5rem;
+      box-shadow: var(--glass-shadow);
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .kpi-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--azul-border);
+    }
+
+    .kpi-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 0.75rem;
+    }
+
+    .kpi-label {
+      font-size: 0.8rem;
+      font-weight: 500;
+      color: var(--gris-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+
+    .kpi-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 8px;
+      background: var(--azul-soft);
+      color: var(--azul-primary);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1rem;
+    }
+
+    .kpi-value {
+      font-size: 2rem;
+      font-weight: 700;
+      color: var(--azul-primary);
+      margin-bottom: 0.25rem;
+    }
+
+    .kpi-hint {
+      font-size: 0.8rem;
+      color: var(--gris-muted);
+    }
+
+    /* ========== CARDS PRINCIPALES ========== */
+    .cards-grid {
+      display: grid;
+      grid-template-columns: 2fr 1fr;
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .glass-card {
+      backdrop-filter: blur(12px) saturate(160%);
+      -webkit-backdrop-filter: blur(12px) saturate(160%);
+      background: rgba(255, 255, 255, 0.5);
+      border: 1px solid var(--gris-border);
+      border-radius: 16px;
+      box-shadow: var(--glass-shadow);
+      overflow: hidden;
+    }
+
+    .card-header {
+      padding: 1.5rem;
+      border-bottom: 1px solid var(--gris-border);
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+    }
+
+    .card-title {
+      font-size: 1.1rem;
+      font-weight: 600;
+      color: var(--azul-primary);
+    }
+
+    .card-description {
+      font-size: 0.85rem;
+      color: var(--gris-muted);
+      margin-top: 0.25rem;
+    }
+
+    .card-content {
+      padding: 1.5rem;
+    }
+
+    /* ========== TABLA ========== */
+    .table-container {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+    }
+
+    th {
+      text-align: left;
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--gris-muted);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--gris-border);
+    }
+
+    td {
+      padding: 0.75rem 1rem;
+      border-bottom: 1px solid var(--gris-border);
+      font-size: 0.9rem;
+      color: var(--gris-text);
+    }
+
+    tr:hover td {
+      background: rgba(37, 99, 235, 0.05);
+    }
+
+    /* ========== BADGES ========== */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 0.25rem 0.6rem;
+      border-radius: 20px;
+      font-size: 0.75rem;
+      font-weight: 600;
+    }
+
+    .badge-success {
+      background: rgba(34, 197, 94, 0.1);
+      color: #15803d;
+    }
+
+    .badge-warning {
+      background: rgba(245, 158, 11, 0.1);
+      color: #92400e;
+    }
+
+    .badge-danger {
+      background: rgba(239, 68, 68, 0.1);
+      color: #b91c1c;
+    }
+
+    .badge-neutral {
+      background: rgba(37, 99, 235, 0.1);
+      color: var(--azul-primary);
+    }
+
+    /* ========== BOTONES ========== */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.6rem 1.2rem;
+      border-radius: 10px;
+      border: 1px solid var(--gris-border);
+      background: rgba(255, 255, 255, 0.6);
+      color: var(--azul-primary);
+      font-size: 0.9rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--azul-soft);
+      border-color: var(--azul-border);
+      color: var(--azul-hover);
+    }
+
+    .btn-primary {
+      background: var(--azul-primary);
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: var(--azul-hover);
+    }
+
+    /* ========== ALERTAS ========== */
+    .alerts {
+      display: flex;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .alert {
+      padding: 1rem;
+      border-radius: 10px;
+      border-left: 4px solid;
+      font-size: 0.9rem;
+    }
+
+    .alert-danger {
+      background: rgba(239, 68, 68, 0.08);
+      border-color: #ef4444;
+      color: #b91c1c;
+    }
+
+    .alert-warning {
+      background: rgba(245, 158, 11, 0.08);
+      border-color: #f59e0b;
+      color: #92400e;
+    }
+
+    .alert-success {
+      background: rgba(34, 197, 94, 0.08);
+      border-color: #22c55e;
+      color: #15803d;
+    }
+
+    .alert-info {
+      background: var(--azul-soft);
+      border-color: var(--azul-primary);
+      color: var(--azul-primary);
+    }
+
+    /* ========== GRÁFICO SIMPLIFICADO ========== */
+    .chart-placeholder {
+      height: 200px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.4);
+      border: 1px dashed var(--gris-border);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--gris-muted);
+      font-size: 0.9rem;
+    }
+
+    /* ========== RESPONSIVE ========== */
+    @media (max-width: 768px) {
+      .sidebar { position: static; width: 100%; height: auto; border-right: none; border-bottom: 1px solid var(--gris-border); }
+      .main { margin-left: 0; padding: 1rem; }
+      .cards-grid { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">P</div>
+      <div class="brand-text">PayFlow</div>
+    </div>
+
+    <ul class="nav">
+      <li><a href="#" class="active">
+        <span class="nav-icon">📊</span> Resumen
+      </a></li>
+      <li><a href="#">
+        <span class="nav-icon">🧾</span> Cobranza
+      </a></li>
+      <li><a href="#">
+        <span class="nav-icon">🎓</span> Alumnos
+      </a></li>
+      <li><a href="#">
+        <span class="nav-icon">🔄</span> Conciliación
+      </a></li>
+      <li><a href="#">
+        <span class="nav-icon">🔐</span> Auditoría
+      </a></li>
+    </ul>
+
+    <div style="padding: 1rem 0; border-top: 1px solid var(--gris-border); margin-top: auto;">
+      <div style="font-size: 0.75rem; font-weight: 600; color: var(--gris-muted); text-transform: uppercase; letter-spacing: 0.05em; margin-bottom: 0.5rem;">
+        Corte de noviembre
+      </div>
+      <div style="font-size: 0.85rem; color: var(--azul-primary); font-weight: 600;">
+        8 solicitudes activas
+      </div>
+      <div style="font-size: 0.8rem; color: var(--gris-muted); margin-top: 0.25rem;">
+        2 pagos esperan conciliación
+      </div>
+      <button class="btn btn-primary" style="width: 100%; margin-top: 1rem; justify-content: center;">
+        Revisar corte
+      </button>
+    </div>
+  </aside>
+
+  <!-- Contenido principal -->
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">Resumen de cobranza</h1>
+        <p class="page-subtitle">Noviembre 2026 · Corte al 14 de noviembre</p>
+      </div>
+      <div style="display: flex; gap: 0.75rem;">
+        <button class="btn btn-primary" style="padding: 0.5rem 1rem;">
+          Conciliar pagos
+        </button>
+        <button class="btn" style="padding: 0.5rem 1rem;">
+          Ir a cobranza
+        </button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <div class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Cobrado del periodo</span>
+          <div class="kpi-icon">💰</div>
+        </div>
+        <div class="kpi-value">$48,500.00</div>
+        <div class="kpi-hint">4 solicitudes pagadas · +12.4%</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Saldo pendiente</span>
+          <div class="kpi-icon">👥</div>
+        </div>
+        <div class="kpi-value">$12,300.00</div>
+        <div class="kpi-hint">6 alumnos con saldo · 3 activas</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Saldo vencido</span>
+          <div class="kpi-icon">⚠️</div>
+        </div>
+        <div class="kpi-value">$3,150.00</div>
+        <div class="kpi-hint">2 alumnos · Prioridad alta</div>
+      </div>
+
+      <div class="kpi-card">
+        <div class="kpi-header">
+          <span class="kpi-label">Tasa de conciliación</span>
+          <div class="kpi-icon">📈</div>
+        </div>
+        <div class="kpi-value">94.2%</div>
+        <div class="kpi-hint">1 pago sin conciliar · Ledger íntegro</div>
+      </div>
+    </div>
+
+    <!-- Cards principales -->
+    <div class="cards-grid">
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Flujo de cobranza</div>
+            <div class="card-description">Esperado contra cobrado en las últimas cinco semanas</div>
+          </div>
+          <span class="badge badge-neutral">Nov 2026</span>
+        </div>
+        <div class="card-content">
+          <div class="chart-placeholder">
+            [Gráfica de líneas — esperado vs cobrado por semana]
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Estado de la operación</div>
+            <div class="card-description">Salud del corte y avance contra el monto esperado</div>
+          </div>
+        </div>
+        <div class="card-content" style="display: flex; flex-direction: column; gap: 1rem;">
+          <div style="display: flex; align-items: center; gap: 1rem;">
+            <div style="width: 120px; height: 120px; border-radius: 50%; background: conic-gradient(var(--azul-primary) 270deg, #e5e7eb 0deg); display: flex; align-items: center; justify-content: center; position: relative;">
+              <div style="width: 85px; height: 85px; border-radius: 50%; background: white; display: flex; align-items: center; justify-content: center;">
+                <div style="text-align: center;">
+                  <div style="font-size: 1.25rem; font-weight: 700; color: var(--azul-primary);">94%</div>
+                  <div style="font-size: 0.7rem; color: var(--gris-muted);">cobrado</div>
+                </div>
+              </div>
+            </div>
+            <div style="flex: 1;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;">
+                <span style="font-size: 0.75rem; color: var(--gris-muted);">Esperado</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--gris-text);">$51,500</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="font-size: 0.75rem; color: var(--gris-muted);">Cobrado</span>
+                <span style="font-size: 0.85rem; font-weight: 600; color: var(--azul-primary);">$48,500</span>
+              </div>
+            </div>
+          </div>
+          <div style="border-top: 1px solid var(--gris-border); padding-top: 0.75rem;">
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--gris-muted); margin-bottom: 0.25rem;">
+              <span>Solicitudes activas</span>
+              <span style="font-weight: 600; color: var(--azul-primary);">8</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--gris-muted); margin-bottom: 0.25rem;">
+              <span>Alumnos con adeudo</span>
+              <span style="font-weight: 600; color: var(--azul-primary);">6</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 0.8rem; color: var(--gris-muted); margin-bottom: 0.25rem;">
+              <span>Ticket promedio</span>
+              <span style="font-weight: 600; color: var(--azul-primary);">$1,617</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagos recientes y alertas -->
+    <div class="cards-grid">
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Pagos recientes</div>
+            <div class="card-description">Transferencias confirmadas y estado de conciliación</div>
+          </div>
+          <a href="#" style="font-size: 0.8rem; color: var(--azul-primary); font-weight: 500; text-decoration: none;">
+            Ver todo →
+          </a>
+        </div>
+        <div class="card-content">
+          <div class="table-container">
+            <table>
+              <thead>
+                <tr>
+                  <th>Alumno / pagador</th>
+                  <th>Referencia</th>
+                  <th>Método</th>
+                  <th style="text-align: right;">Monto</th>
+                  <th>Estado</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <div style="font-weight: 500; color: var(--gris-text);">Sofía Ramírez López</div>
+                    <div style="font-size: 0.8rem; color: var(--gris-muted);">María López Hernández</div>
+                  </td>
+                  <td style="font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--gris-muted);">SPEI-8891</td>
+                  <td style="font-family: 'JetBrains Mono', monospace; color: var(--azul-primary);">CÓDI</td>
+                  <td style="text-align: right;">
+                    <span style="font-weight: 600; color: var(--azul-primary);">$4,800.00</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-success">Conciliado</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight: 500; color: var(--gris-text);">Mateo Ramírez López</div>
+                    <div style="font-size: 0.8rem; color: var(--gris-muted);">María López Hernández</div>
+                  </td>
+                  <td style="font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--gris-muted);">SPEI-8892</td>
+                  <td style="font-family: 'JetBrains Mono', monospace; color: var(--azul-primary);">CÓDI</td>
+                  <td style="text-align: right;">
+                    <span style="font-weight: 600; color: var(--azul-primary);">$3,500.00</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-success">Conciliado</span>
+                  </td>
+                </tr>
+                <tr>
+                  <td>
+                    <div style="font-weight: 500; color: var(--gris-text);">Valentina Torres Ruiz</div>
+                    <div style="font-size: 0.8rem; color: var(--gris-muted);">Roberto Torres Salinas</div>
+                  </td>
+                  <td style="font-size: 0.8rem; font-family: 'JetBrains Mono', monospace; color: var(--gris-muted);">SPEI-8893</td>
+                  <td style="font-family: 'JetBrains Mono', monospace; color: var(--azul-primary);">CÓDI</td>
+                  <td style="text-align: right;">
+                    <span style="font-weight: 600; color: var(--azul-primary);">$4,200.00</span>
+                  </td>
+                  <td>
+                    <span class="badge badge-danger">Sin conciliar</span>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="glass-card">
+        <div class="card-header">
+          <div>
+            <div class="card-title">Requiere atención</div>
+            <div class="card-description">Señales del corte que conviene resolver hoy</div>
+          </div>
+        </div>
+        <div class="card-content">
+          <div class="alerts">
+            <div class="alert alert-danger">
+              <strong>2 pagos sin conciliar</strong>
+              <div style="font-size: 0.8rem; margin-top: 0.25rem;">Transferencias que no coinciden con una solicitud</div>
+            </div>
+            <div class="alert alert-warning">
+              <strong>2 alumnos con saldo vencido</strong>
+              <div style="font-size: 0.8rem; margin-top: 0.25rem;">$3,150 acumulados en colegiaturas</div>
+            </div>
+            <div class="alert alert-success">
+              <strong>Ledger íntegro</strong>
+              <div style="font-size: 0.8rem; margin-top: 0.25rem;">Cadena SHA-256 validada sin discrepancias</div>
+            </div>
+            <div class="alert alert-info">
+              <strong>8 solicitudes activas</strong>
+              <div style="font-size: 0.8rem; margin-top: 0.25rem;">Pendientes de pago o envío</div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  </main>
+
+</body>
+</html>

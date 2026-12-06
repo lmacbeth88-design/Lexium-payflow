@@ -1,0 +1,29 @@
+# Infraestructura compartida. El código de cada máquina vive en su propia carpeta.
+# La Máquina A (core-backend) usa Postgres. Redis queda para el agente de la Máquina B.
+services:
+  postgres:
+    image: postgres:16
+    environment:
+      POSTGRES_USER: payflow
+      POSTGRES_PASSWORD: payflow
+      POSTGRES_DB: payflow
+    ports:
+      - "5432:5432"
+    volumes:
+      - payflow_pg:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U payflow -d payflow"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7
+    ports:
+      - "6379:6379"
+    volumes:
+      - payflow_redis:/data
+
+volumes:
+  payflow_pg:
+  payflow_redis:

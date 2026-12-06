@@ -1,0 +1,9 @@
+[services.backend]
+  rootDir = "apps/core-backend"
+  buildCommand = "pip install -r requirements.txt"
+  startCommand = "uvicorn src.main:app --host 0.0.0.0 --port $PORT"
+
+[services.dashboard]
+  rootDir = "apps/admin-dashboard"
+  buildCommand = "npm install && npm run build"
+  startCommand = "npm start"

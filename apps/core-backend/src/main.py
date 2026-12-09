@@ -23,11 +23,15 @@ Endpoints:
 from dotenv import load_dotenv
 load_dotenv()
 
+import csv
+import io
 import json
 import uuid
 from datetime import datetime, timezone
 from typing import Optional, List, Dict, Any
-from fastapi import FastAPI, Depends, HTTPException, Header, Request
+
+import openpyxl
+from fastapi import FastAPI, Depends, HTTPException, Header, Request, File, UploadFile, Form
 from fastapi.responses import JSONResponse
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel, Field
@@ -596,7 +600,278 @@ def crear_alumno(entrada: AlumnoCreate, request: Request, session: Session = Dep
     return _publicar_alumno(a)
 
 
-@app.get("/api/v1/alumnos/{alumno_id}")
+@app.post("/api/v1/alumnos/importar")
+@app.post("/api/v1/alumnos/importar/preview")
+def preview_importar_alumnos(
+    escuela_id: str = Form(...),
+    grupo_id: str = Form(...),
+    archivo: UploadFile = File(...),
+    request: Request = None,
+    session: Session = Depends(get_session),
+):
+    """
+    Lee un archivo CSV o Excel y devuelve las columnas detectadas
+    y una vista previa de las primeras filas para mapeo dinámico.
+    No guarda nada en la base de datos.
+    """
+    verificar_token(request)
+    actor = obtener_actor(request.headers.get("x-actor"))
+
+    filename = archivo.filename or ""
+    extension = filename.split(".").pop().lower()
+
+    contenido = archivo.file.read()
+
+    if extension == "csv":
+        texto = contenido.decode("utf-8")
+        lector = csv.reader(io.StringIO(texto))
+        filas = list(lector)
+    elif extension in ("xlsx", "xls"):
+        if extension == "xls":
+            import xlrd
+
+            wb = xlrd.open_workbook(file_contents=contenido)
+            hoja = wb.sheet_by_index(0)
+            filas = []
+            for row_idx in range(hoja.nrows):
+                filas.append([hoja.cell_value(row_idx, col_idx) for col_idx in range(hoja.ncols)])
+        else:
+            wb = openpyxl.load_workbook(io.BytesIO(contenido), data_only=True)
+            hoja = wb.active
+            filas = [list(f) for f in hoja.iter_rows(values_only=True)]
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="formato_no_soportado: Use un archivo .csv o .xlsx",
+        )
+
+    if len(filas) < 2:
+        raise HTTPException(
+            status_code=400,
+            detail="archivo_vacio: El archivo no tiene datos.",
+        )
+
+    encabezados = [str(c or "").strip() for c in filas[0]]
+    preview = filas[1:6]  # primeras 5 filas de datos
+
+    return {
+        "columnas": encabezados,
+        "total_filas": len(filas) - 1,
+        "preview": preview,
+    }
+
+
+@app.post("/api/v1/alumnos/importar")
+def importar_alumnos(
+    escuela_id: str = Form(...),
+    grupo_id: str = Form(...),
+    archivo: UploadFile = File(...),
+    mapeo: str = Form("{}"),
+    request: Request = None,
+    session: Session = Depends(get_session),
+):
+    """
+    Procesa un archivo CSV o Excel usando un mapeo de columnas definido por el usuario.
+    Devuelve la lista de alumnos para revisión. No guarda en la base de datos.
+    """
+    verificar_token(request)
+    actor = obtener_actor(request.headers.get("x-actor"))
+
+    import json
+
+    try:
+        mapeo_columnas = json.loads(mapeo) if mapeo else {}
+    except json.JSONDecodeError:
+        mapeo_columnas = {}
+
+    filename = archivo.filename or ""
+    extension = filename.split(".").pop().lower()
+
+    contenido = archivo.file.read()
+
+    if extension == "csv":
+        texto = contenido.decode("utf-8")
+        lector = csv.DictReader(io.StringIO(texto))
+        filas_dict = list(lector)
+        columnas_disponibles = lector.fieldnames or []
+    elif extension in ("xlsx", "xls"):
+        if extension == "xls":
+            import xlrd
+
+            wb = xlrd.open_workbook(file_contents=contenido)
+            hoja = wb.sheet_by_index(0)
+            filas_raw = []
+            for row_idx in range(hoja.nrows):
+                filas_raw.append([hoja.cell_value(row_idx, col_idx) for col_idx in range(hoja.ncols)])
+        else:
+            wb = openpyxl.load_workbook(io.BytesIO(contenido), data_only=True)
+            hoja = wb.active
+            filas_raw = [list(f) for f in hoja.iter_rows(values_only=True)]
+
+        if len(filas_raw) < 2:
+            raise HTTPException(
+                status_code=400,
+                detail="archivo_vacio: El archivo no tiene datos.",
+            )
+
+        columnas_disponibles = [str(c or "").strip() for c in filas_raw[0]]
+        filas_dict = []
+        for fila in filas_raw[1:]:
+            fila_dict = {}
+            for i, col in enumerate(columnas_disponibles):
+                val = fila[i] if i < len(fila) else None
+                fila_dict[col] = str(val).strip() if val is not None else ""
+            filas_dict.append(fila_dict)
+    else:
+        raise HTTPException(
+            status_code=400,
+            detail="formato_no_soportado: Use un archivo .csv o .xlsx",
+        )
+
+    # Mapeo: clave = campo del sistema, valor = nombre de columna en el archivo
+    campo_nombre = mapeo_columnas.get("nombre", "nombre")
+    campo_apellido = mapeo_columnas.get("apellido", "apellido")
+    campo_telefono = mapeo_columnas.get("telefono_tutor", "telefono_tutor")
+
+    alumnos = []
+    filas_sin_nombre = 0
+    filas_sin_apellido = 0
+
+    for fila in filas_dict:
+        nombre = str(fila.get(campo_nombre, "") or "").strip()
+        apellido = str(fila.get(campo_apellido, "") or "").strip()
+        telefono = (
+            str(fila.get(campo_telefono, "") or "").strip()
+            if campo_telefono and campo_telefono in fila
+            else None
+        )
+        if not telefono:
+            telefono = None
+
+        if not nombre:
+            filas_sin_nombre += 1
+            continue
+        if not apellido:
+            filas_sin_apellido += 1
+            continue
+
+        alumnos.append(
+            {
+                "nombre": nombre,
+                "apellido": apellido,
+                "telefono_tutor": telefono,
+                "escuela_id": escuela_id,
+                "grupo_id": grupo_id,
+            }
+        )
+
+    _anexar_evento(
+        session,
+        f"importar_{escuela_id}_{grupo_id}",
+        "alumnos_importados_preview",
+        None,
+        str(len(alumnos)),
+        "api",
+        actor,
+        {"escuela_id": escuela_id, "grupo_id": grupo_id, "total": len(alumnos), "mapeo": mapeo_columnas},
+    )
+    session.commit()
+
+    return {
+        "total": len(alumnos),
+        "alumnos": alumnos,
+        "filas_omitidas_sin_nombre": filas_sin_nombre,
+        "filas_omitidas_sin_apellido": filas_sin_apellido,
+    }
+@app.post("/api/v1/obligaciones/generar-lote")
+def generar_obligaciones_lote(
+    grupo_id: str,
+    concepto: str = "Colegiatura",
+    periodo: str = "2026-11",
+    monto_centavos: int = 350000,
+    fecha_limite: Optional[str] = None,
+    request: Request = None,
+    session: Session = Depends(get_session),
+):
+    """
+    Crea obligaciones para todos los alumnos de un grupo.
+    Útil después de importar una lista de alumnos.
+    """
+    verificar_token(request)
+    actor = obtener_actor(request.headers.get("x-actor"))
+
+    grupo = session.get(Grupo, grupo_id)
+    if not grupo:
+        raise HTTPException(status_code=404, detail="no_encontrado: El grupo no existe.")
+
+    alumnos = session.exec(
+        select(Alumno).where(Alumno.grupo_id == grupo_id)
+    ).all()
+
+    if not alumnos:
+        raise HTTPException(
+            status_code=400,
+            detail="sin_alumnos: El grupo no tiene alumnos asignados.",
+        )
+
+    creadas = []
+    ya_existentes = 0
+
+    for alumno in alumnos:
+        # Verificar si ya existe una obligación pendiente para este alumno en este periodo
+        existente = session.exec(
+            select(Obligacion).where(
+                Obligacion.alumno_id == alumno.id,
+                Obligacion.periodo == periodo,
+                Obligacion.estado == "pendiente",
+            )
+        ).first()
+        if existente:
+            ya_existentes += 1
+            continue
+
+        o = Obligacion(
+            id=_nuevo_uuid(),
+            alumno_id=alumno.id,
+            escuela_id=alumno.escuela_id,
+            concepto=concepto,
+            periodo=periodo,
+            monto_centavos=monto_centavos,
+            estado="pendiente",
+            fecha_limite=fecha_limite,
+        )
+        session.add(o)
+        session.flush()
+
+        _anexar_evento(
+            session, o.id, "obligacion_creada", None, "pendiente", "api", actor,
+            {
+                "alumno_id": o.alumno_id,
+                "alumno_nombre": f"{alumno.nombre} {alumno.apellido}",
+                "escuela_id": o.escuela_id,
+                "grupo_id": grupo_id,
+                "concepto": o.concepto,
+                "periodo": o.periodo,
+                "monto_centavos": o.monto_centavos,
+            },
+        )
+        creadas.append(o)
+
+    session.commit()
+
+    return {
+        "grupo_id": grupo_id,
+        "grupo_nombre": grupo.nombre,
+        "ciclo": grupo.ciclo,
+        "total_alumnos": len(alumnos),
+        "obligaciones_creadas": len(creadas),
+        "ya_existentes": ya_existentes,
+        "concepto": concepto,
+        "periodo": periodo,
+        "monto_centavos": monto_centavos,
+    }
+
+
 def obtener_alumno(alumno_id: str, session: Session = Depends(get_session), request: Request = None):
     verificar_token(request)
     a = session.get(Alumno, alumno_id)
@@ -836,8 +1111,16 @@ def listar_cobros(
         q = q.where(CobroCodi.obligacion_id == obligacion_id)
     filas = session.exec(q.offset(offset).limit(limite + 1)).all()
     hay_mas = len(filas) > limite
+
+    datos = []
+    for c in filas[:limite]:
+        cobro_dict = _publicar_cobro(c).model_dump()
+        obligacion = session.get(Obligacion, c.obligacion_id)
+        cobro_dict["alumno_id"] = obligacion.alumno_id if obligacion else None
+        datos.append(cobro_dict)
+
     return PaginaResponse(
-        datos=[_publicar_cobro(c) for c in filas[:limite]],
+        datos=datos,
         pagina=pagina,
         limite=limite,
         hay_mas=hay_mas,

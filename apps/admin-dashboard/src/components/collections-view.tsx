@@ -1,7 +1,7 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
-import Link from "next/link";
+import { useRouter } from "next/navigation";
 import {
   Check,
   Copy,
@@ -57,6 +57,7 @@ import type {
   Student,
 } from "@/lib/types";
 import { CURRENT_PERIOD } from "@/lib/mock-data";
+import { emitirCobro } from "@/lib/api";
 
 const STATUS_OPTIONS: Array<{ value: "all" | PaymentRequestStatus; label: string }> = [
   { value: "all", label: "Todos los estados" },
@@ -87,11 +88,14 @@ export function CollectionsView({
   rows,
   students,
   guardians,
+  schoolId,
 }: {
   rows: PaymentRow[];
   students: Student[];
   guardians: Guardian[];
+  schoolId?: string;
 }) {
+  const router = useRouter();
   const [query, setQuery] = useState("");
   const [status, setStatus] = useState<"all" | PaymentRequestStatus>("all");
   const [concept, setConcept] = useState<"all" | PaymentConcept>("all");
@@ -501,17 +505,53 @@ export function CollectionsView({
                   <div className="flex items-center justify-end gap-1">
                     {row.request.status === "pending" ||
                     row.request.status === "sent" ? (
-                      <Button
-                        asChild
-                        variant="ghost"
-                        size="icon-sm"
-                        title="Ver código QR"
-                      >
-                        <Link href={`/qr?request=${row.request.id}`}>
-                          <QrCode />
-                          <span className="sr-only">Ver código QR</span>
-                        </Link>
-                      </Button>
+                      <>
+                        {!row.request.isSynthetic && (
+                          <Button
+                            type="button"
+                            variant="ghost"
+                            size="icon-sm"
+                            onClick={() => {
+                              router.push(`/qr?request=${row.request.id}&schoolId=${schoolId ?? ""}`);
+                            }}
+                            title="Ver código QR"
+                          >
+                            <QrCode />
+                            <span className="sr-only">Ver código QR</span>
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="icon-sm"
+                          onClick={() => {
+                            const obligationId =
+                              (row.request as any).obligationId;
+                            if (!obligationId) {
+                              setNotice(
+                                "Esta solicitud no está vinculada a una obligación.",
+                              );
+                              return;
+                            }
+                            emitirCobro({ obligacion_id: obligationId }).then(
+                              () => {
+                                setNotice(
+                                  "Cobro emitido con éxito en Pey. El código QR ya está disponible.",
+                                );
+                              },
+                              (err: any) => {
+                                setNotice(
+                                  `Error al emitir cobro: ${err.message}`,
+                                );
+                              },
+                            );
+                          }}
+                          title="Emitir cobro en Pey"
+                        >
+                          <Send />
+                          <span className="sr-only">Emitir cobro</span>
+                        </Button>
+                      </>
                     ) : null}
                     <Button
                       type="button"

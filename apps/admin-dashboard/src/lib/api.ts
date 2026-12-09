@@ -146,6 +146,7 @@ export interface BackendCobro {
   id: string;
   obligacion_id: string;
   escuela_id: string;
+  alumno_id: string | null;
   pey_qr_id: string | null;
   qr_string: string | null;
   qr_imagen: string | null;
@@ -163,7 +164,7 @@ export function adaptarCobro(c: BackendCobro): any {
   return {
     id: c.id,
     schoolId: c.escuela_id,
-    studentId: "",
+    studentId: c.alumno_id || "",
     payerId: "",
     concept: "colegiatura" as any,
     period: "2026-11",
@@ -180,6 +181,7 @@ export function adaptarCobro(c: BackendCobro): any {
     createdAt: c.created_at ?? "",
     updatedAt: c.created_at ?? "",
     paidAt: c.pagado_en,
+    obligacionId: c.obligacion_id || "",
   };
 }
 
@@ -201,7 +203,7 @@ export interface BackendEventoBitacora {
 
 export function adaptarLedgerEntry(e: BackendEventoBitacora): any {
   return {
-    sequence: parseInt(e.id.replace(/[^0-9]/g, "")) || 0,
+    sequence: parseInt(String(e.id ?? "").replace(/[^0-9]/g, "")) || 0,
     prevHash: e.hash_previo,
     hash: e.hash,
     type: e.tipo_evento as any,
@@ -225,10 +227,181 @@ export async function listarEscuelas() {
   return escuelas.map(adaptarEscuela);
 }
 
+export interface EscuelaCreateInput {
+  nombre: string;
+  pey_api_key: string;
+  pey_webhook_secret: string;
+  pey_bank_account_id?: string | null;
+}
+
+export interface EscuelaUpdateInput {
+  nombre?: string;
+  pey_api_key?: string;
+  pey_webhook_secret?: string;
+  pey_bank_account_id?: string | null;
+  activa?: boolean;
+}
+
+export async function crearEscuela(entrada: EscuelaCreateInput) {
+  const data = await fetchJson("/api/v1/escuelas", {
+    method: "POST",
+    body: JSON.stringify(entrada),
+  });
+  return adaptarEscuela(data);
+}
+
+export async function actualizarEscuela(
+  escuelaId: string,
+  entrada: EscuelaUpdateInput,
+) {
+  const data = await fetchJson(`/api/v1/escuelas/${escuelaId}`, {
+    method: "PATCH",
+    body: JSON.stringify(entrada),
+  });
+  return adaptarEscuela(data);
+}
+
+export async function eliminarEscuela(escuelaId: string) {
+  await fetchJson(`/api/v1/escuelas/${escuelaId}`, {
+    method: "DELETE",
+  });
+  return escuelaId;
+}
+
 export async function listarAlumnos() {
   const data = await fetchJson("/api/v1/alumnos");
   const alumnos = Array.isArray(data) ? data : (data.datos ?? []);
   return alumnos.map(adaptarAlumno);
+}
+
+export interface AlumnoCreateInput {
+  escuela_id: string;
+  grupo_id: string;
+  nombre: string;
+  apellido: string;
+  telefono_tutor?: string | null;
+}
+
+export async function crearAlumno(entrada: AlumnoCreateInput) {
+  const data = await fetchJson("/api/v1/alumnos", {
+    method: "POST",
+    body: JSON.stringify(entrada),
+  });
+  return adaptarAlumno(data);
+}
+
+export async function importarAlumnos(
+  escuelaId: string,
+  grupoId: string,
+  archivo: File,
+  mapeo?: Record<string, string>,
+) {
+  const formData = new FormData();
+  formData.append("escuela_id", escuelaId);
+  formData.append("grupo_id", grupoId);
+  formData.append("archivo", archivo);
+  formData.append("mapeo", JSON.stringify(mapeo ?? {}));
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/alumnos/importar`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${INTERNAL_API_TOKEN}`,
+        "X-Actor": X_ACTOR,
+      },
+      body: formData,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`API ${res.status} ${res.statusText}: ${text}`);
+    }
+    return res.json();
+  } catch (err: any) {
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") {
+      throw new Error("API timeout: el backend no respondió en 30 segundos");
+    }
+    throw err;
+  }
+}
+
+export async function previewImportarAlumnos(
+  escuelaId: string,
+  grupoId: string,
+  archivo: File,
+) {
+  const formData = new FormData();
+  formData.append("escuela_id", escuelaId);
+  formData.append("grupo_id", grupoId);
+  formData.append("archivo", archivo);
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 30000);
+
+  try {
+    const res = await fetch(`${API_BASE}/api/v1/alumnos/importar/preview`, {
+      method: "POST",
+      headers: {
+        "Authorization": `Bearer ${INTERNAL_API_TOKEN}`,
+        "X-Actor": X_ACTOR,
+      },
+      body: formData,
+      signal: controller.signal,
+    });
+    clearTimeout(timeoutId);
+    if (!res.ok) {
+      const text = await res.text().catch(() => "");
+      throw new Error(`API ${res.status} ${res.statusText}: ${text}`);
+    }
+    return res.json();
+  } catch (err: any) {
+    clearTimeout(timeoutId);
+    if (err.name === "AbortError") {
+      throw new Error("API timeout: el backend no respondió en 30 segundos");
+    }
+    throw err;
+  }
+}
+
+export interface GrupoCreateInput {
+  escuela_id: string;
+  nombre: string;
+  ciclo: string;
+}
+
+export async function crearGrupo(entrada: GrupoCreateInput) {
+  const data = await fetchJson("/api/v1/grupos", {
+    method: "POST",
+    body: JSON.stringify(entrada),
+  });
+  return adaptarGrupo(data);
+}
+
+export interface GenerarObligacionesLoteInput {
+  grupo_id: string;
+  concepto?: string;
+  periodo?: string;
+  monto_centavos?: number;
+  fecha_limite?: string | null;
+}
+
+export async function generarObligacionesLote(entrada: GenerarObligacionesLoteInput) {
+  const query = new URLSearchParams();
+  query.append("grupo_id", entrada.grupo_id);
+  if (entrada.concepto) query.append("concepto", entrada.concepto);
+  if (entrada.periodo) query.append("periodo", entrada.periodo);
+  if (entrada.monto_centavos !== undefined) query.append("monto_centavos", String(entrada.monto_centavos));
+  if (entrada.fecha_limite) query.append("fecha_limite", entrada.fecha_limite);
+
+  const data = await fetchJson(`/api/v1/obligaciones/generar-lote?${query.toString()}`, {
+    method: "POST",
+  });
+  return data;
 }
 
 export async function listarGrupos() {
@@ -241,6 +414,23 @@ export async function listarObligaciones() {
   const data = await fetchJson("/api/v1/obligaciones");
   const obligaciones = Array.isArray(data) ? data : (data.datos ?? []);
   return obligaciones.map(adaptarObligacion);
+}
+
+export interface CobroCreateInput {
+  obligacion_id: string;
+  expiracion_segundos?: number;
+  generar_imagen?: boolean;
+}
+
+export async function emitirCobro(entrada: CobroCreateInput) {
+  return fetchJson(`/api/v1/cobros`, {
+    method: "POST",
+    body: JSON.stringify({
+      obligacion_id: entrada.obligacion_id,
+      expiracion_segundos: entrada.expiracion_segundos ?? 86400,
+      generar_imagen: entrada.generar_imagen ?? false,
+    }),
+  });
 }
 
 export async function listarCobros() {
@@ -286,7 +476,9 @@ export interface DashboardPayload {
 
 export interface DatosVacios extends DashboardPayload {}
 
-export async function obtenerDashboardData(): Promise<DashboardPayload> {
+export async function obtenerDashboardData(
+  schoolId?: string,
+): Promise<DashboardPayload> {
   const payloadVacio: DashboardPayload = {
     school: {
       id: "sch_default",
@@ -325,9 +517,22 @@ export async function obtenerDashboardData(): Promise<DashboardPayload> {
         verificarBitacora(),
       ]);
 
-    const school = escuelas[0] ?? payloadVacio.school;
+    const escuelasFiltradas = schoolId
+      ? escuelas.filter((e: any) => e.id === schoolId)
+      : escuelas;
+    const school = escuelasFiltradas[0] ?? payloadVacio.school;
 
-    const balances = obligaciones.map((o: any) => ({
+    const alumnosFiltrados = schoolId
+      ? alumnos.filter((a: any) => a.schoolId === schoolId)
+      : alumnos;
+    const obligacionesFiltradas = schoolId
+      ? obligaciones.filter((o: any) => o.schoolId === schoolId)
+      : obligaciones;
+    const cobrosFiltrados = schoolId
+      ? cobros.filter((c: any) => c.schoolId === schoolId)
+      : cobros;
+
+    const balances = obligacionesFiltradas.map((o: any) => ({
       id: o.id,
       studentId: o.studentId,
       concept: o.concept,
@@ -339,9 +544,9 @@ export async function obtenerDashboardData(): Promise<DashboardPayload> {
       status: o.status === "pagada" ? "paid" : o.status === "pendiente" ? "pending" : "partial",
     }));
 
-    const paymentRequests = cobros.map((c: any) => c);
+    const paymentRequests = cobrosFiltrados.map((c: any) => c);
 
-    const transactions = cobros
+    const transactions = cobrosFiltrados
       .filter((c: any) => c.status === "pagado")
       .map((c: any) => ({
         id: c.id,

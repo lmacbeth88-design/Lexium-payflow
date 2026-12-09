@@ -15,9 +15,15 @@ export const metadata: Metadata = {
 export default async function QrPage({
   searchParams,
 }: {
-  searchParams: Promise<{ request?: string | string[] }>;
+  searchParams: Promise<{ schoolId?: string | string[]; request?: string | string[] }>;
 }) {
-  const data = await obtenerDashboardData();
+  const params = await searchParams;
+  const schoolId =
+    typeof params.schoolId === "string" ? params.schoolId : undefined;
+  const requestedId =
+    typeof params.request === "string" ? params.request : undefined;
+
+  const data = await obtenerDashboardData(schoolId);
 
   if (data.backendError) {
     return (
@@ -54,9 +60,6 @@ export default async function QrPage({
     );
   }
 
-  const params = await searchParams;
-  const requestedId =
-    typeof params.request === "string" ? params.request : undefined;
   const rows = getPaymentRows(data).filter(
     (row) =>
       row.request.status === "pending" || row.request.status === "sent",

@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
   ChevronDown,
+  FileText,
   LayoutDashboard,
   LogOut,
   Menu,
@@ -25,6 +26,7 @@ import { VoiceAssistant } from "@/components/voice-assistant";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { cn } from "@/lib/cn";
+import { listarEscuelas } from "@/lib/api";
 
 const NAV_ITEMS = [
   { href: "/", label: "Resumen", icon: LayoutDashboard },
@@ -33,6 +35,7 @@ const NAV_ITEMS = [
   { href: "/alumnos", label: "Alumnos", icon: Users },
   { href: "/conciliacion", label: "Conciliación", icon: Scale },
   { href: "/auditoria", label: "Auditoría", icon: ShieldCheck },
+  { href: "/alumnos/importar", label: "Importar alumnos", icon: FileText },
 ] as const;
 
 function currentLabel(pathname: string): string {
@@ -52,6 +55,59 @@ function Sidebar({
   onClose: () => void;
 }) {
   const pathname = usePathname();
+  const router = useRouter();
+  const searchParams = useSearchParams();
+
+  const [escuelas, setEscuelas] = useState<Array<{
+    id: string;
+    nombre: string;
+    activa: boolean;
+  }>>([]);
+  const [selectedSchoolId, setSelectedSchoolId] = useState<string | null>(() => {
+    const id = searchParams.get("schoolId");
+    return id || null;
+  });
+  const [schoolsLoading, setSchoolsLoading] = useState(true);
+  const isInitial = useRef(true);
+
+  useEffect(() => {
+    let mounted = true;
+    listarEscuelas()
+      .then((datos) => {
+        if (!mounted) return;
+        setEscuelas(datos);
+        if (datos.length > 0 && !selectedSchoolId) {
+          setSelectedSchoolId(datos[0].id);
+        }
+        setSchoolsLoading(false);
+      })
+      .catch(() => {
+        if (!mounted) return;
+        setSchoolsLoading(false);
+      });
+    return () => {
+      mounted = false;
+    };
+  }, []);
+
+  useEffect(() => {
+    if (isInitial.current) {
+      isInitial.current = false;
+      return;
+    }
+    if (selectedSchoolId) {
+      // Navegar a la misma página con el nuevo schoolId, preservando otros query params
+      const params = new URLSearchParams(searchParams.toString());
+      params.set("schoolId", selectedSchoolId);
+      router.push(`${pathname}?${params.toString()}`, { scroll: false });
+
+      window.dispatchEvent(
+        new CustomEvent("payflow:school-changed", {
+          detail: { schoolId: selectedSchoolId },
+        }),
+      );
+    }
+  }, [selectedSchoolId, pathname, router, searchParams]);
 
   useEffect(() => {
     onClose();
@@ -89,25 +145,30 @@ function Sidebar({
         </div>
 
         <div className="px-3 pt-4">
-          <button
-            type="button"
-            className="w-full rounded-lg border border-border bg-surface p-3 text-left transition-colors hover:bg-surface-strong"
-          >
+          <div className="space-y-2">
             <p className="text-[10px] font-semibold uppercase tracking-[0.16em] text-muted-foreground">
               Escuela activa
             </p>
-            <div className="mt-1.5 flex items-center justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-sm font-semibold text-foreground">
-                  Colegio Benito Juárez
-                </p>
-                <p className="mt-0.5 truncate text-xs text-muted-foreground">
-                  Campus Centro · 2026-2027
-                </p>
+            {schoolsLoading ? (
+              <div className="h-10 w-full rounded-md border border-border-strong bg-surface/50 px-3 py-2 animate-pulse" />
+            ) : escuelas.length === 0 ? (
+              <div className="h-10 w-full rounded-md border border-border-strong bg-surface/50 px-3 py-2 text-xs text-muted-foreground flex items-center">
+                Sin escuelas registradas
               </div>
-              <ChevronDown className="size-4 shrink-0 text-muted-foreground" />
-            </div>
-          </button>
+            ) : (
+              <select
+                value={selectedSchoolId ?? ""}
+                onChange={(e) => setSelectedSchoolId(e.target.value)}
+                className="flex h-10 w-full rounded-md border border-border-strong bg-surface px-3 py-2 text-sm shadow-sm transition-colors focus-visible:border-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary/25"
+              >
+                {escuelas.map((e) => (
+                  <option key={e.id} value={e.id}>
+                    {e.nombre} {e.activa ? "" : " (inactiva)"}
+                  </option>
+                ))}
+              </select>
+            )}
+          </div>
         </div>
 
         <nav className="flex-1 overflow-y-auto px-3 py-5">
@@ -122,11 +183,15 @@ function Sidebar({
                   : pathname === item.href ||
                     pathname.startsWith(`${item.href}/`);
               const Icon = item.icon;
+              // Construir href con schoolId si hay escuela seleccionada
+              const navHref = selectedSchoolId
+                ? `${item.href}?schoolId=${selectedSchoolId}`
+                : item.href;
               return (
                 <li key={item.href}>
                   <div className="">
                     <Link
-                      href={item.href}
+                      href={navHref}
                       aria-current={active ? "page" : undefined}
                       className={cn(
                         "block",

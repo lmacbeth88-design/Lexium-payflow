@@ -15,9 +15,13 @@ export const metadata: Metadata = {
 export default async function AlumnosPage({
   searchParams,
 }: {
-  searchParams: Promise<{ q?: string | string[] }>;
+  searchParams: Promise<{ q?: string | string[]; schoolId?: string | string[] }>;
 }) {
-  const data = await obtenerDashboardData();
+  const params = await searchParams;
+  const query = typeof params.q === "string" ? params.q : "";
+  const schoolId = typeof params.schoolId === "string" ? params.schoolId : undefined;
+
+  const data = await obtenerDashboardData(schoolId);
 
   if (data.backendError) {
     return (
@@ -54,8 +58,6 @@ export default async function AlumnosPage({
     );
   }
 
-  const params = await searchParams;
-  const query = typeof params.q === "string" ? params.q : "";
   const accounts = getStudentAccounts(data);
 
   return (
@@ -63,7 +65,7 @@ export default async function AlumnosPage({
       <PageHeader
         eyebrow="Cuentas y tutores"
         title="Alumnos"
-        description="Consulta el estado de cuenta de cada alumno, su tutor principal y los saldos que alimentan la cobranza."
+        description={`Consulta el estado de cuenta de cada alumno, su tutor principal y los saldos que alimentan la cobranza.${schoolId ? ` · Escuela seleccionada` : ""}`}
         actions={<StatusBadge label="Datos en vivo" tone="success" dot={false} />}
       />
       <StudentsView accounts={accounts} initialQuery={query} />

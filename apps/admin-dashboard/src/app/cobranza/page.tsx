@@ -12,8 +12,15 @@ export const metadata: Metadata = {
   title: "Cobranza",
 };
 
-export default async function CobranzaPage() {
-  const data = await obtenerDashboardData();
+export default async function CobranzaPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ schoolId?: string | string[] }>;
+}) {
+  const params = await searchParams;
+  const schoolId = typeof params.schoolId === "string" ? params.schoolId : undefined;
+
+  const data = await obtenerDashboardData(schoolId);
 
   if (data.backendError) {
     return (
@@ -50,20 +57,65 @@ export default async function CobranzaPage() {
     );
   }
 
-  const rows = getPaymentRows(data);
+  const paymentRows = getPaymentRows(data);
+
+  // Obligaciones que aún no tienen cobro: crear filas sintéticas para emitir
+  const cobroObligationIds = new Set(
+    paymentRows.map((row) => (row.request as any).obligationId).filter(Boolean),
+  );
+  const studentsById = new Map(data.students.map((s) => [s.id, s]));
+
+  const obligationRows = data.balances
+    .filter((b: any) => b.status === "pending" && !cobroObligationIds.has(b.id))
+    .map((b: any) => {
+      const student = studentsById.get(b.studentId);
+      return {
+        request: {
+          id: `obl_${b.id}`,
+          schoolId: b.schoolId ?? schoolId ?? "",
+          studentId: b.studentId,
+          payerId: "",
+          concept: "colegiatura",
+          period: b.period ?? "2026-11",
+          description: b.description ?? "Cobro pendiente",
+          amountCents: b.amountDueCents ?? 0,
+          currency: "MXN",
+          status: "pending",
+          method: "codi",
+          reference: `OBL-${b.id.slice(0, 8)}`,
+          codiQrPayload: null,
+          paymentUrl: null,
+          dueDate: b.dueDate ?? "2026-11-30",
+          expiresAt: `${b.dueDate ?? "2026-11-30"}T23:59:59.000Z`,
+          createdAt: b.createdAt ?? new Date().toISOString(),
+          updatedAt: b.createdAt ?? new Date().toISOString(),
+          paidAt: null,
+          obligationId: b.id,
+          isSynthetic: true,
+        },
+        student: student ?? ({ id: b.studentId, fullName: "Alumno", schoolId: "", grade: "", group: "" } as any),
+        studentName: student?.fullName ?? "Alumno",
+        guardianName: null,
+        guardianPhone: null,
+        guardianEmail: null,
+      };
+    });
+
+  const allRows = [...obligationRows, ...paymentRows];
 
   return (
     <div className="space-y-6">
       <PageHeader
         eyebrow="Solicitudes CoDi y SPEI"
         title="Cobranza"
-        description="Emite referencias, da seguimiento a vencimientos y revisa el estado de cada solicitud antes de mandar recordatorios."
+        description={`Emite referencias, da seguimiento a vencimientos y revisa el estado de cada solicitud antes de mandar recordatorios.${schoolId ? ` · Escuela seleccionada` : ""}`}
         actions={<StatusBadge label="Datos en vivo" tone="success" dot={false} />}
       />
       <CollectionsView
-        rows={rows}
+        rows={allRows}
         students={data.students}
         guardians={data.guardians}
+        schoolId={schoolId}
       />
     </div>
   );

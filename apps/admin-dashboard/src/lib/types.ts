@@ -33,7 +33,7 @@ export type Guardian = {
   relationship?: string;
   fullName?: string;
   phone?: string;
-  studentIds?: string[];
+  studentIds: string[];
 };
 
 export type Balance = {

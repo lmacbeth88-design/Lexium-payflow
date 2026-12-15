@@ -77,10 +77,10 @@ export function StudentsView({
   }, [accounts, debt, level, query]);
 
   const withDebt = accounts.filter(
-    (account) => account.summary.balanceDueCents > 0,
+    (account) => (account.summary.balanceDueCents ?? 0) > 0,
   );
   const totalDue = accounts.reduce(
-    (sum, account) => sum + account.summary.balanceDueCents,
+    (sum, account) => sum + (account.summary.balanceDueCents ?? 0),
     0,
   );
   const totalOverdue = accounts.reduce(

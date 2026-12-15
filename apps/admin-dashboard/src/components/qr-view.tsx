@@ -541,7 +541,7 @@ export function QrView({
                   Periodo
                 </dt>
                 <dd className="mt-1 font-medium">
-                  {formatPeriod(selected.request.period)}
+                  {formatPeriod(selected.request.period ?? "")}
                 </dd>
               </div>
             </dl>

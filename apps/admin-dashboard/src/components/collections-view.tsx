@@ -218,11 +218,12 @@ export function CollectionsView({
   }
 
   async function copyReference(row: PaymentRow) {
+    const ref = row.request.reference ?? "";
     try {
-      await navigator.clipboard.writeText(row.request.reference);
-      setNotice(`Referencia ${row.request.reference} copiada al portapapeles.`);
+      await navigator.clipboard.writeText(ref);
+      setNotice(`Referencia ${ref} copiada al portapapeles.`);
     } catch {
-      setNotice(`Referencia: ${row.request.reference}`);
+      setNotice(`Referencia: ${ref}`);
     }
   }
 

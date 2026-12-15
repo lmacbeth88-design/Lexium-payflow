@@ -485,7 +485,7 @@ export function CollectionsView({
                 <TableCell>
                   <p className="text-sm">{CONCEPT_LABEL[row.request.concept]}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatPeriod(row.request.period)}
+                    {formatPeriod(row.request.period ?? "")}
                   </p>
                 </TableCell>
                 <TableCell className="font-numeric text-right font-semibold">

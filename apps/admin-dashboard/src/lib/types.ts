@@ -18,6 +18,11 @@ export type Student = {
   telefonoTutor: string | null;
   createdAt: string;
   updatedAt: string;
+  level?: string;
+  status?: string;
+  fullName?: string;
+  grade?: string;
+  group?: string;
 };
 
 export type Guardian = {
@@ -26,6 +31,9 @@ export type Guardian = {
   telefono: string;
   email?: string;
   relationship?: string;
+  fullName?: string;
+  phone?: string;
+  studentIds?: string[];
 };
 
 export type Balance = {
@@ -34,6 +42,13 @@ export type Balance = {
   montoCentavos: number;
   moneda: string;
   actualizadoEn: string;
+  studentId?: string;
+  amountDueCents?: number;
+  amountPaidCents?: number;
+  status?: string;
+  dueDate?: string;
+  description?: string;
+  period?: string;
 };
 
 export type BalanceStatus = "positivo" | "cero" | "negativo";
@@ -58,6 +73,8 @@ export type LedgerEntry = {
   entregaId?: string | null;
   hashPrevio: string;
   hash: string;
+  sequence?: number;
+  type?: string;
 };
 
 export type LedgerEntryType = "ingreso" | "egreso" | "ajuste";
@@ -72,8 +89,11 @@ export type PaymentRequest = {
   escuelaId: string;
   concepto: string;
   periodo: string;
+  period?: string;
   montoCentavos: number;
+  amountCents?: number;
   estado: "pendiente" | "cobro_emitido" | "pagada" | "cancelada";
+  status?: string;
   fechaLimite?: string | null;
   createdAt: string;
   updatedAt: string;
@@ -90,12 +110,20 @@ export type PaymentTransaction = {
   qrImagen?: string | null;
   numRef: string;
   montoCentavos: number;
+  amountCents?: number;
   concepto: string;
   expiracionSegundos: number;
   estado: "emitido" | "pagado";
+  status?: string;
   peyTransactionId?: string | null;
   pagadoEn?: string | null;
   createdAt: string;
+  receivedAt?: string;
+  reconciled?: boolean;
+  payerName?: string;
+  bankReference?: string;
+  method?: string;
+  paymentRequestId?: string | null;
 };
 
 export type PaymentTransactionStatus = "emitido" | "pagado";

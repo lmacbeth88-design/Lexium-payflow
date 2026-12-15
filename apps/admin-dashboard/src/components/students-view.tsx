@@ -275,7 +275,7 @@ export function StudentsView({
               <DialogHeader>
                 <DialogTitle>{selected.summary.fullName}</DialogTitle>
                 <DialogDescription>
-                  {LEVEL_LABEL[selected.summary.level]} ·{" "}
+                  {LEVEL_LABEL[selected.summary.level ?? ""]} ·{" "}
                   {selected.summary.grade}
                   {selected.summary.group} · Tutor:{" "}
                   {selected.summary.guardianName ?? "Sin registrar"}

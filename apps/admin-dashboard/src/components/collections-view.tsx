@@ -178,7 +178,7 @@ export function CollectionsView({
     const request: PaymentRequest = {
       id: `pay_local_${Date.now()}`,
       escuelaId: student.escuelaId,
-      studentId: student.id,
+      alumnoId: student.id,
       payerId: guardian?.id ?? "grd_001",
       concept: form.concept,
       period: CURRENT_PERIOD,

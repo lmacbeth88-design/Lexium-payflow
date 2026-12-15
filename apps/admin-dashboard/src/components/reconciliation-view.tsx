@@ -89,7 +89,7 @@ export function ReconciliationView({
     }
     setResolved((current) => ({
       ...current,
-      [selected.transaction.id]: selectedRequest.request.reference,
+      [selected.transaction.id]: selectedRequest.request.reference ?? "",
     }));
     setNotice(
       `Pago ${selected.transaction.bankReference ?? selected.transaction.id} vinculado a ${selectedRequest.request.reference}.`,

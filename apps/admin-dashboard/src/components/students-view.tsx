@@ -68,7 +68,7 @@ export function StudentsView({
         account.summary.guardianName ?? "",
         account.summary.grade,
         account.summary.group,
-        LEVEL_LABEL[account.summary.level],
+        LEVEL_LABEL[account.summary.level ?? ""],
       ]
         .join(" ")
         .toLowerCase()

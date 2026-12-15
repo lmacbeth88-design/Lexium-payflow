@@ -51,7 +51,7 @@ export type Balance = {
   period?: string;
 };
 
-export type BalanceStatus = "positivo" | "cero" | "negativo";
+export type BalanceStatus = "positivo" | "cero" | "negativo" | "pending" | "partial" | "paid" | "overdue";
 
 export type Currency = "MXN" | "USD";
 

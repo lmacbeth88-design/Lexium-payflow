@@ -227,10 +227,10 @@ export function StudentsView({
                 <TableCell>
                   <StatusBadge
                     label={
-                      account.summary.balanceDueCents > 0 ? "Con adeudo" : "Al día"
+                      (account.summary.balanceDueCents ?? 0) > 0 ? "Con adeudo" : "Al día"
                     }
                     tone={
-                      account.summary.balanceDueCents > 0 ? "warning" : "success"
+                      (account.summary.balanceDueCents ?? 0) > 0 ? "warning" : "success"
                     }
                   />
                 </TableCell>

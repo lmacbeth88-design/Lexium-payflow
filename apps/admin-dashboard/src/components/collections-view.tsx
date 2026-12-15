@@ -492,9 +492,9 @@ export function CollectionsView({
                   {formatMoney(row.request.amountCents)}
                 </TableCell>
                 <TableCell>
-                  <p className="text-sm">{formatShortDate(row.request.dueDate)}</p>
+                  <p className="text-sm">{formatShortDate(row.request.dueDate ?? "")}</p>
                   <p className="text-xs text-muted-foreground">
-                    {formatDate(row.request.dueDate)}
+                    {formatDate(row.request.dueDate ?? "")}
                   </p>
                 </TableCell>
                 <TableCell className="font-numeric text-xs text-muted-foreground">

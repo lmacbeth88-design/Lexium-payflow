@@ -162,6 +162,10 @@ export type StudentSummary = {
   grupoId: string;
   grupoNombre?: string;
   level?: string;
+  fullName?: string;
+  guardianName?: string;
+  grade?: string;
+  group?: string;
   saldoPendienteCentavos: number;
   pagadoCentavos: number;
   balanceDueCents?: number;

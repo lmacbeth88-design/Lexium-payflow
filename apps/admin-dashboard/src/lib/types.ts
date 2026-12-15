@@ -164,6 +164,7 @@ export type StudentSummary = {
   level?: string;
   saldoPendienteCentavos: number;
   pagadoCentavos: number;
+  balanceDueCents?: number;
 };
 
 export type EducationLevel = Student["level"] extends never ? string : Student["level"];

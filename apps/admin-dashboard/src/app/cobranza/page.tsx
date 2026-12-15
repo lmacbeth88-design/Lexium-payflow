@@ -5,7 +5,7 @@ import { AlertTriangle } from "lucide-react";
 import { CollectionsView } from "@/components/collections-view";
 import { PageHeader } from "@/components/page-header";
 import { StatusBadge } from "@/components/status-badge";
-import { getPaymentRows } from "@/lib/metrics";
+import { getPaymentRows, type PaymentRow } from "@/lib/metrics";
 import { obtenerDashboardData } from "@/lib/api";
 
 export const metadata: Metadata = {
@@ -65,7 +65,7 @@ export default async function CobranzaPage({
   );
   const studentsById = new Map(data.students.map((s) => [s.id, s]));
 
-  const obligationRows = data.balances
+  const obligationRows: PaymentRow[] = data.balances
     .filter((b: any) => b.status === "pending" && !cobroObligationIds.has(b.id))
     .map((b: any) => {
       const student = studentsById.get(b.studentId);
@@ -77,7 +77,7 @@ export default async function CobranzaPage({
           concepto: "colegiatura",
           periodo: b.period ?? "2026-11",
           montoCentavos: b.amountDueCents ?? 0,
-          estado: "pendiente",
+          estado: "pendiente" as const,
           fechaLimite: b.dueDate ?? null,
           createdAt: b.createdAt ?? new Date().toISOString(),
           updatedAt: b.createdAt ?? new Date().toISOString(),

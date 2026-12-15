@@ -75,6 +75,7 @@ export default async function CobranzaPage({
           alumnoId: b.studentId,
           escuelaId: b.schoolId ?? schoolId ?? "",
           concepto: "colegiatura",
+          concept: "colegiatura",
           periodo: b.period ?? "2026-11",
           montoCentavos: b.amountDueCents ?? 0,
           estado: "pendiente" as const,

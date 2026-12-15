@@ -502,8 +502,8 @@ export function CollectionsView({
                 </TableCell>
                 <TableCell>
                   <StatusBadge
-                    label={REQUEST_STATUS_LABEL[row.request.status ?? "pending"]}
-                    tone={REQUEST_STATUS_TONE[row.request.status ?? "pending"]}
+                    label={REQUEST_STATUS_LABEL[(row.request.status ?? "pending") as PaymentRequestStatus]}
+                    tone={REQUEST_STATUS_TONE[(row.request.status ?? "pending") as PaymentRequestStatus]}
                   />
                 </TableCell>
                 <TableCell>

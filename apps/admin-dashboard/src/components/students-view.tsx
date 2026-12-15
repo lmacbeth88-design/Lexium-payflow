@@ -222,7 +222,7 @@ export function StudentsView({
                       : "text-muted-foreground",
                   )}
                 >
-                  {formatMoney(account.summary.balanceDueCents)}
+                  {formatMoney(account.summary.balanceDueCents ?? 0)}
                 </TableCell>
                 <TableCell>
                   <StatusBadge

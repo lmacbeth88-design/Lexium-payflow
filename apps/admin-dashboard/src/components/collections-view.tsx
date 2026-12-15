@@ -203,7 +203,7 @@ export function CollectionsView({
       {
         request,
         student,
-        studentName: student.fullName,
+        studentName: student.fullName ?? student.nombre + " " + student.apellido,
         guardianName: guardian?.fullName ?? null,
         guardianPhone: guardian?.phone ?? null,
         guardianEmail: guardian?.email ?? null,

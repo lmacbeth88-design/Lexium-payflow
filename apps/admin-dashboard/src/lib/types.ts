@@ -101,6 +101,7 @@ export type PaymentRequest = {
   estado: "pendiente" | "cobro_emitido" | "pagada" | "cancelada";
   status?: string;
   fechaLimite?: string | null;
+  payerId?: string | null;
   createdAt: string;
   updatedAt: string;
 };

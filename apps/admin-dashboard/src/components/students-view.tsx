@@ -217,7 +217,7 @@ export function StudentsView({
                 <TableCell
                   className={cn(
                     "font-numeric text-right font-semibold",
-                    account.summary.balanceDueCents > 0
+                    (account.summary.balanceDueCents ?? 0) > 0
                       ? "text-foreground"
                       : "text-muted-foreground",
                   )}

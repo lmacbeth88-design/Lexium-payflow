@@ -138,6 +138,7 @@ export type PaymentTransaction = {
   bankReference?: string;
   method?: string;
   paymentRequestId?: string | null;
+  webhookEventId?: string | null;
 };
 
 export type PaymentTransactionStatus = "confirmed" | "pending" | "failed" | "reconciled";

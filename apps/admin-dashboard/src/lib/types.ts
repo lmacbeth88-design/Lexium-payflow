@@ -164,6 +164,7 @@ export type StudentSummary = {
   level?: string;
   fullName?: string;
   guardianName?: string;
+  guardianPhone?: string;
   grade?: string;
   group?: string;
   saldoPendienteCentavos: number;

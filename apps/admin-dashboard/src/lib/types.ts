@@ -102,7 +102,7 @@ export type PaymentRequest = {
   updatedAt: string;
 };
 
-export type PaymentRequestStatus = "pendiente" | "emitido" | "pagado" | "cancelado";
+export type PaymentRequestStatus = "pending" | "sent" | "paid" | "expired" | "cancelled";
 
 export type PaymentTransaction = {
   id: string;
@@ -129,7 +129,7 @@ export type PaymentTransaction = {
   paymentRequestId?: string | null;
 };
 
-export type PaymentTransactionStatus = "emitido" | "pagado";
+export type PaymentTransactionStatus = "confirmed" | "pending" | "failed" | "reconciled";
 
 export type Period = string;
 

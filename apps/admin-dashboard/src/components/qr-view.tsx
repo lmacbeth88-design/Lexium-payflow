@@ -410,7 +410,7 @@ export function QrView({
                     </span>
                     <span className="mt-0.5 block truncate text-xs text-muted-foreground">
                       {CONCEPT_LABEL[row.request.concept]} ·{" "}
-                      {formatPeriod(row.request.period)} ·{" "}
+                      {formatPeriod(row.request.period ?? "")} ·{" "}
                       {row.request.reference}
                     </span>
                   </span>

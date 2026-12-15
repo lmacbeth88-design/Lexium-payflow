@@ -103,6 +103,7 @@ export type PaymentRequest = {
   status?: string;
   fechaLimite?: string | null;
   payerId?: string | null;
+  method?: string;
   createdAt: string;
   updatedAt: string;
 };

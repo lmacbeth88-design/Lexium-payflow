@@ -110,7 +110,7 @@ export type PaymentTransaction = {
   qrImagen?: string | null;
   numRef: string;
   montoCentavos: number;
-  amountCents?: number;
+  amountCents: number;
   concepto: string;
   expiracionSegundos: number;
   estado: "emitido" | "pagado";

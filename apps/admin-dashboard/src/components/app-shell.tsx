@@ -6,6 +6,7 @@ import { usePathname, useRouter, useSearchParams } from "next/navigation";
 import {
   ArrowUpRight,
   Bell,
+  Building2,
   ChevronDown,
   FileText,
   LayoutDashboard,
@@ -30,6 +31,7 @@ import { listarEscuelas } from "@/lib/api";
 
 const NAV_ITEMS = [
   { href: "/", label: "Resumen", icon: LayoutDashboard },
+  { href: "/escuelas", label: "Escuelas", icon: Building2 },
   { href: "/cobranza", label: "Cobranza", icon: ReceiptText },
   { href: "/qr", label: "Códigos QR", icon: QrCode },
   { href: "/alumnos", label: "Alumnos", icon: Users },

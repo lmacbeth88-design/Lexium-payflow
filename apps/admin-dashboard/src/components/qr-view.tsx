@@ -525,7 +525,7 @@ export function QrView({
                   Vence
                 </dt>
                 <dd className="mt-1 font-medium">
-                  {formatDate(selected.request.dueDate)}
+                  {formatDate(selected.request.dueDate ?? "")}
                 </dd>
               </div>
               <div>

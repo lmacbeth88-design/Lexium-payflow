@@ -54,10 +54,10 @@ export function StudentsView({
       if (level !== "all" && account.summary.level !== level) {
         return false;
       }
-      if (debt === "with" && account.summary.balanceDueCents === 0) {
+      if (debt === "with" && (account.summary.balanceDueCents ?? 0) === 0) {
         return false;
       }
-      if (debt === "without" && account.summary.balanceDueCents > 0) {
+      if (debt === "without" && (account.summary.balanceDueCents ?? 0) > 0) {
         return false;
       }
       if (!term) {

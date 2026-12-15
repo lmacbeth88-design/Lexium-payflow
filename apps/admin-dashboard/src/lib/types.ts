@@ -161,6 +161,7 @@ export type StudentSummary = {
   apellido: string;
   grupoId: string;
   grupoNombre?: string;
+  level?: string;
   saldoPendienteCentavos: number;
   pagadoCentavos: number;
 };

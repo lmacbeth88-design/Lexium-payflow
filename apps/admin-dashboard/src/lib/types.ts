@@ -108,6 +108,7 @@ export type PaymentRequest = {
   paymentUrl?: string | null;
   dueDate?: string | null;
   expiresAt?: string | null;
+  isSynthetic?: boolean;
   createdAt: string;
   updatedAt: string;
 };

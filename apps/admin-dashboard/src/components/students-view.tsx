@@ -202,7 +202,7 @@ export function StudentsView({
                 <TableCell>
                   <p className="font-medium">{account.summary.fullName}</p>
                   <p className="text-xs text-muted-foreground">
-                    {LEVEL_LABEL[account.summary.level]} · {account.summary.grade}
+                    {LEVEL_LABEL[account.summary.level ?? ""]} · {account.summary.grade}
                     {account.summary.group}
                   </p>
                 </TableCell>

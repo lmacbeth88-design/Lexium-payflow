@@ -73,7 +73,7 @@ export type LedgerEntry = {
   entregaId?: string | null;
   hashPrevio: string;
   hash: string;
-  sequence?: number;
+  sequence: number;
   type?: string;
 };
 

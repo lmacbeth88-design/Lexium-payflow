@@ -30,7 +30,7 @@ import {
   BALANCE_STATUS_TONE,
   LEVEL_LABEL,
 } from "@/lib/labels";
-import type { StudentAccount } from "@/lib/metrics";
+import type { BalanceStatus, StudentAccount } from "@/lib/types";
 
 const selectClassName =
   "h-9 w-full rounded-md border border-border-strong bg-surface px-3 text-xs text-foreground shadow-sm outline-none transition-colors focus-visible:border-primary focus-visible:ring-2 focus-visible:ring-primary/25";
@@ -335,8 +335,8 @@ export function StudentsView({
                         </TableCell>
                         <TableCell>
                           <StatusBadge
-                            label={BALANCE_STATUS_LABEL[balance.status]}
-                            tone={BALANCE_STATUS_TONE[balance.status]}
+                            label={BALANCE_STATUS_LABEL[(balance.status ?? "cero") as BalanceStatus]}
+                            tone={BALANCE_STATUS_TONE[(balance.status ?? "cero") as BalanceStatus]}
                           />
                         </TableCell>
                       </TableRow>

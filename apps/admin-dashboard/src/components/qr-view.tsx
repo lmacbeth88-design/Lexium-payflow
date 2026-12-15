@@ -419,7 +419,7 @@ export function QrView({
                       {formatMoney(row.request.amountCents)}
                     </span>
                     <span className="block text-[11px] text-muted-foreground">
-                      Vence {formatDate(row.request.dueDate)}
+                      Vence {formatDate(row.request.dueDate ?? "")}
                     </span>
                   </span>
                 </button>

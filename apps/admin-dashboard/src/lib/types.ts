@@ -118,7 +118,7 @@ export type PaymentTransaction = {
   peyTransactionId?: string | null;
   pagadoEn?: string | null;
   createdAt: string;
-  receivedAt?: string;
+  receivedAt: string;
   reconciled?: boolean;
   payerName?: string;
   bankReference?: string;

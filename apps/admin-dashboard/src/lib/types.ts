@@ -105,6 +105,7 @@ export type PaymentRequest = {
   payerId?: string | null;
   method?: string;
   codiQrPayload?: string | null;
+  paymentUrl?: string | null;
   createdAt: string;
   updatedAt: string;
 };

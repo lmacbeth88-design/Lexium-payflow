@@ -329,7 +329,7 @@ export function StudentsView({
                           {formatMoney(
                             Math.max(
                               0,
-                              balance.amountDueCents - balance.amountPaidCents,
+                              (balance.amountDueCents ?? 0) - (balance.amountPaidCents ?? 0),
                             ),
                           )}
                         </TableCell>

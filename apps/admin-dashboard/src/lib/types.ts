@@ -74,7 +74,9 @@ export type LedgerEntry = {
   hashPrevio: string;
   hash: string;
   sequence: number;
-  type?: string;
+  type: LedgerEntryType;
+  prevHash?: string | null;
+  paymentRequestId?: string | null;
 };
 
 export type LedgerEntryType = "ingreso" | "egreso" | "ajuste";

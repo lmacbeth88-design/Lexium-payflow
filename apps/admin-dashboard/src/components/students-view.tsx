@@ -320,10 +320,10 @@ export function StudentsView({
                           {balance.description}
                         </TableCell>
                         <TableCell className="text-xs text-muted-foreground">
-                          {formatPeriod(balance.period)}
+                          {formatPeriod(balance.period ?? "")}
                         </TableCell>
                         <TableCell className="text-xs">
-                          {formatDate(balance.dueDate)}
+                          {formatDate(balance.dueDate ?? "")}
                         </TableCell>
                         <TableCell className="font-numeric text-right text-sm">
                           {formatMoney(

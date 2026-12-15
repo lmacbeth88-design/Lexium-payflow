@@ -157,12 +157,12 @@ export function CollectionsView({
     (row) => row.request.status === "pending" || row.request.status === "sent",
   );
   const activeAmount = activeRows.reduce(
-    (sum, row) => sum + row.request.amountCents,
+    (sum, row) => sum + (row.request.amountCents ?? 0),
     0,
   );
   const paidAmount = allRows
     .filter((row) => row.request.status === "paid")
-    .reduce((sum, row) => sum + row.request.amountCents, 0);
+    .reduce((sum, row) => sum + (row.request.amountCents ?? 0), 0);
 
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();

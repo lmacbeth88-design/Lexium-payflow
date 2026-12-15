@@ -78,6 +78,7 @@ export default async function CobranzaPage({
           concept: "colegiatura",
           periodo: b.period ?? "2026-11",
           montoCentavos: b.amountDueCents ?? 0,
+          amountCents: b.amountDueCents ?? 0,
           estado: "pendiente" as const,
           fechaLimite: b.dueDate ?? null,
           createdAt: b.createdAt ?? new Date().toISOString(),

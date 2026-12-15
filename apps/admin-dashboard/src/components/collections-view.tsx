@@ -177,7 +177,7 @@ export function CollectionsView({
     const now = new Date().toISOString();
     const request: PaymentRequest = {
       id: `pay_local_${Date.now()}`,
-      schoolId: student.schoolId,
+      escuelaId: student.schoolId,
       studentId: student.id,
       payerId: guardian?.id ?? "grd_001",
       concept: form.concept,

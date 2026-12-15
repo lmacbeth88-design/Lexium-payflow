@@ -104,6 +104,7 @@ export type PaymentRequest = {
   fechaLimite?: string | null;
   payerId?: string | null;
   method?: string;
+  codiQrPayload?: string | null;
   createdAt: string;
   updatedAt: string;
 };

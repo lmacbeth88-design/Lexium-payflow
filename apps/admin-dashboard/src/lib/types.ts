@@ -91,6 +91,7 @@ export type PaymentRequest = {
   alumnoId: string;
   escuelaId: string;
   concepto: string;
+  concept?: string;
   periodo: string;
   period?: string;
   montoCentavos: number;

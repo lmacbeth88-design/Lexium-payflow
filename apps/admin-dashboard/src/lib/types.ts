@@ -98,6 +98,7 @@ export type PaymentRequest = {
   period?: string;
   montoCentavos: number;
   amountCents: number;
+  currency?: string;
   estado: "pendiente" | "cobro_emitido" | "pagada" | "cancelada";
   status?: string;
   fechaLimite?: string | null;

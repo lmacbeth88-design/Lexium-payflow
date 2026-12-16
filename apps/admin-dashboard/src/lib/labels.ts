@@ -68,6 +68,9 @@ export const TRANSACTION_STATUS_TONE: Record<PaymentTransactionStatus, Tone> = {
 };
 
 export const LEDGER_TYPE_LABEL: Record<LedgerEntryType, string> = {
+  ingreso: "Ingreso",
+  egreso: "Egreso",
+  ajuste: "Ajuste",
   "payment_request.created": "Solicitud creada",
   "payment_request.cancelled": "Solicitud cancelada",
   "webhook.received": "Webhook recibido",
@@ -78,6 +81,9 @@ export const LEDGER_TYPE_LABEL: Record<LedgerEntryType, string> = {
 };
 
 export const LEDGER_TYPE_TONE: Record<LedgerEntryType, Tone> = {
+  ingreso: "success",
+  egreso: "danger",
+  ajuste: "warning",
   "payment_request.created": "info",
   "payment_request.cancelled": "neutral",
   "webhook.received": "info",

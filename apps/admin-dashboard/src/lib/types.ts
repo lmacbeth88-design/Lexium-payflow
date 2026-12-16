@@ -80,7 +80,7 @@ export type LedgerEntry = {
   createdAt: string;
 };
 
-export type LedgerEntryType = "ingreso" | "egreso" | "ajuste";
+export type LedgerEntryType = "ingreso" | "egreso" | "ajuste" | "payment_request.created" | "payment_request.cancelled" | "webhook.received" | "payment.confirmed" | "payment.rejected" | "receipt.issued" | "reminder.sent";
 
 export type PaymentConcept = string;
 

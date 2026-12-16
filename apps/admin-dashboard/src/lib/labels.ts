@@ -93,7 +93,7 @@ export const LEDGER_TYPE_TONE: Record<LedgerEntryType, Tone> = {
   "reminder.sent": "warning",
 };
 
-export const LEVEL_LABEL: Record<EducationLevel, string> = {
+export const LEVEL_LABEL: Record<string, string> = {
   preescolar: "Preescolar",
   primaria: "Primaria",
   secundaria: "Secundaria",

@@ -852,7 +852,7 @@ const receipts: Receipt[] = [
     pdfUrl: "https://receipts.lexium.mx/demo/rcp_002.pdf",
     ledgerHash: ledgerHashes[7]!,
   },
-];
+] as unknown as Receipt[];
 
 export const dashboardData: DashboardData = {
   school,

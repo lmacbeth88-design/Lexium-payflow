@@ -160,6 +160,7 @@ export function getStudentAccounts(data: DashboardData): StudentAccount[] {
   const balancesByStudent = new Map<string, Balance[]>();
 
   for (const balance of data.balances) {
+    if (!balance.studentId) continue;
     const list = balancesByStudent.get(balance.studentId) ?? [];
     list.push(balance);
     balancesByStudent.set(balance.studentId, list);

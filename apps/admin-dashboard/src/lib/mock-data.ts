@@ -135,7 +135,6 @@ const students = [
     nombre: "Sofía",
     apellido: "Ramírez López",
     telefonoTutor: null,
-    escuelaId: school.id,
     firstName: "Sofía",
     lastNamePaternal: "Ramírez",
     lastNameMaternal: "López",

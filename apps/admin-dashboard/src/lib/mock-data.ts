@@ -705,14 +705,25 @@ function ledgerEntry(input: {
   createdAt: string;
 }): LedgerEntry {
   return {
-    sequence: input.sequence,
-    prevHash: input.sequence === 0 ? null : ledgerHashes[input.sequence - 1]!,
-    hash: ledgerHashes[input.sequence]!,
-    type: input.type,
-    paymentRequestId: input.paymentRequestId as LedgerEntry["paymentRequestId"],
+    id: input.sequence,
+    operacionId: `op_${input.sequence}`,
+    ocurridoEn: input.createdAt,
+    tipoEvento: input.type,
+    estadoAnterior: null,
+    estadoNuevo: null,
+    origen: "sistema",
+    transaccionId: null,
+    actor: "sistema",
     payload: input.payload,
+    entregaId: null,
+    hashPrevio: input.sequence === 0 ? null : ledgerHashes[input.sequence - 1]!,
+    hash: ledgerHashes[input.sequence]!,
+    sequence: input.sequence,
+    type: input.type,
+    prevHash: input.sequence === 0 ? null : ledgerHashes[input.sequence - 1]!,
+    paymentRequestId: input.paymentRequestId as LedgerEntry["paymentRequestId"],
     createdAt: input.createdAt,
-  };
+  } as LedgerEntry;
 }
 
 const ledger: LedgerEntry[] = [

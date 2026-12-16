@@ -169,7 +169,7 @@ export type StudentSummary = {
   group?: string;
   saldoPendienteCentavos: number;
   pagadoCentavos: number;
-  balanceDueCents?: number;
+  balanceDueCents: number;
 };
 
 export type EducationLevel = Student["level"] extends never ? string : Student["level"];

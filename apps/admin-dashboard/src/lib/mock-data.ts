@@ -691,7 +691,7 @@ const transactions: PaymentTransaction[] = [
     receivedAt: "2026-11-13T18:41:00.000Z",
     webhookEventId: "evt_unmatched_002",
   },
-];
+] as unknown as PaymentTransaction[];
 
 const ledgerHashes = Array.from({ length: 14 }, (_, index) =>
   (index + 1).toString(16).padStart(2, "0").repeat(32),

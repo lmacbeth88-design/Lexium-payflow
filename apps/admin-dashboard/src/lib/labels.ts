@@ -34,6 +34,9 @@ export const REQUEST_STATUS_TONE: Record<PaymentRequestStatus, Tone> = {
 };
 
 export const BALANCE_STATUS_LABEL: Record<BalanceStatus, string> = {
+  positivo: "Positivo",
+  cero: "Cero",
+  negativo: "Negativo",
   pending: "Pendiente",
   partial: "Parcial",
   paid: "Pagado",
@@ -41,6 +44,9 @@ export const BALANCE_STATUS_LABEL: Record<BalanceStatus, string> = {
 };
 
 export const BALANCE_STATUS_TONE: Record<BalanceStatus, Tone> = {
+  positivo: "success",
+  cero: "info",
+  negativo: "warning",
   pending: "warning",
   partial: "info",
   paid: "success",

@@ -230,8 +230,8 @@ export function getMetrics(data: DashboardData): DashboardMetrics {
   ).length;
   const overdueStudents = new Set(
     data.balances
-      .filter((balance) => balance.status === "overdue")
-      .map((balance) => balance.studentId),
+      .filter((balance) => balance.studentId && balance.status === "overdue")
+      .map((balance) => balance.studentId!),
   ).size;
 
   return {

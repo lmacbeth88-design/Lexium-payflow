@@ -344,7 +344,7 @@ function pushBalance(input: {
 }
 
 for (const student of students) {
-  const amount = LEVEL_AMOUNT_CENTS[student.level];
+  const amount = LEVEL_AMOUNT_CENTS[student.level ?? "primaria"];
   const partial = partialCurrent.get(student.id);
   const paid = paidCurrent.has(student.id) ? amount : (partial ?? 0);
   pushBalance({

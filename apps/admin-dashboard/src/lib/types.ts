@@ -43,8 +43,8 @@ export type Balance = {
   moneda: string;
   actualizadoEn: string;
   studentId?: string;
-  amountDueCents?: number;
-  amountPaidCents?: number;
+  amountDueCents: number;
+  amountPaidCents: number;
   status?: string;
   dueDate?: string;
   description?: string;

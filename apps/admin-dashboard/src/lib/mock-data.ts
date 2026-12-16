@@ -322,7 +322,11 @@ function pushBalance(input: {
   const amountPaidCents = input.amountPaidCents ?? 0;
   balances.push({
     id: `bal_${balanceSequence.toString().padStart(3, "0")}`,
+    escuelaId: school.id,
     studentId: input.studentId,
+    montoCentavos: input.amountDueCents,
+    moneda: "MXN",
+    actualizadoEn: input.dueDate,
     concept: input.concept,
     period: input.period,
     description: `${CONCEPT_LABEL[input.concept]} ${input.period}`,

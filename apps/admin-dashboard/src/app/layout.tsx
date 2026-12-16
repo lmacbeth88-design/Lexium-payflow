@@ -7,6 +7,8 @@ import "./globals.css";
 
 import { AppShell } from "@/components/app-shell";
 
+export const dynamic = "force-dynamic";
+
 export const metadata: Metadata = {
   title: {
     default: "Lexium PayFlow · Administración",

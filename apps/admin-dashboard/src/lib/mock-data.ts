@@ -430,7 +430,7 @@ function makeRequest(input: {
   return {
     id: input.id,
     escuelaId: school.id,
-    studentId: input.studentId,
+    alumnoId: input.studentId,
     payerId: guardian.id,
     concept: input.concept,
     period,

@@ -76,12 +76,17 @@ export function getStudentSummaries(data: DashboardData): StudentSummary[] {
   const studentsById = new Map(data.students.map((student) => [student.id, student]));
   const guardiansByStudent = guardianMap(data.guardians);
   const dueByStudent = new Map<string, number>();
+  const paidByStudent = new Map<string, number>();
 
   for (const balance of data.balances) {
     if (!balance.studentId) continue;
     dueByStudent.set(
       balance.studentId,
-      (dueByStudent.get(balance.studentId) ?? 0) + balanceDue(balance),
+      (dueByStudent.get(balance.studentId) ?? 0) + balance.amountDueCents,
+    );
+    paidByStudent.set(
+      balance.studentId,
+      (paidByStudent.get(balance.studentId) ?? 0) + balance.amountPaidCents,
     );
   }
 
@@ -89,14 +94,19 @@ export function getStudentSummaries(data: DashboardData): StudentSummary[] {
     const guardian = guardiansByStudent.get(student.id) ?? null;
     return {
       id: student.id,
-      fullName: student.fullName,
+      nombre: student.nombre,
+      apellido: student.apellido,
+      grupoId: student.grupoId,
+      grupoNombre: student.group,
       level: student.level,
-      grade: student.grade,
-      group: student.group,
-      status: student.status,
+      fullName: student.fullName,
       guardianName: guardian?.fullName ?? null,
       guardianPhone: guardian?.phone ?? null,
-      balanceDueCents: dueByStudent.get(student.id) ?? 0,
+      grade: student.grade,
+      group: student.group,
+      saldoPendienteCentavos: dueByStudent.get(student.id) ?? 0,
+      pagadoCentavos: paidByStudent.get(student.id) ?? 0,
+      balanceDueCents: (dueByStudent.get(student.id) ?? 0) - (paidByStudent.get(student.id) ?? 0),
     };
   });
 }

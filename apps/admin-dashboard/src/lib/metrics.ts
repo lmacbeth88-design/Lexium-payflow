@@ -168,7 +168,7 @@ export function getStudentAccounts(data: DashboardData): StudentAccount[] {
 
   return data.students.map((student, index) => {
     const balances = (balancesByStudent.get(student.id) ?? []).sort(
-      (a, b) => b.dueDate.localeCompare(a.dueDate),
+      (a, b) => (b.dueDate ?? "").localeCompare(a.dueDate ?? ""),
     );
     const guardian = guardiansByStudent.get(student.id) ?? null;
     const totals = balances.reduce(

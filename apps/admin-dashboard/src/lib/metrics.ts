@@ -116,7 +116,7 @@ export function getPaymentRows(data: DashboardData): PaymentRow[] {
   const guardiansByStudent = guardianMap(data.guardians);
   return data.paymentRequests
     .map((request) => {
-      const student = studentsById.get(request.studentId);
+      const student = studentsById.get(request.alumnoId);
       if (!student) {
         return null;
       }
@@ -144,7 +144,7 @@ export function getTransactionRows(data: DashboardData): TransactionRow[] {
       const request = transaction.paymentRequestId
         ? requestsById.get(transaction.paymentRequestId)
         : undefined;
-      const student = request ? studentsById.get(request.studentId) : undefined;
+      const student = request ? studentsById.get(request.alumnoId) : undefined;
       return {
         transaction,
         studentName: student?.fullName ?? null,

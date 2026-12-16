@@ -27,8 +27,8 @@ export type Student = {
 
 export type Guardian = {
   id: string;
-  nombre: string;
-  telefono: string;
+  nombre?: string;
+  telefono?: string;
   email?: string;
   relationship?: string;
   fullName?: string;

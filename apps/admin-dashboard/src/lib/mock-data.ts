@@ -28,7 +28,7 @@ const LEVEL_AMOUNT_CENTS: Record<string, number> = {
 
 const school: School = {
   id: "sch_benitojuarez",
-  name: "Colegio Benito Juárez",
+  nombre: "Colegio Benito Juárez",
   campus: "Campus Centro",
   cycle: "2026-2027",
   timezone: "America/Mexico_City",

@@ -23,7 +23,8 @@ export function qrPayload(row: PaymentRow): string {
   return (
     row.request.codiQrPayload ??
     row.request.paymentUrl ??
-    row.request.reference
+    row.request.reference ??
+    ""
   );
 }
 

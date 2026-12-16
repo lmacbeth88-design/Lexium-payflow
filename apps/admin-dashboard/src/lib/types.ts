@@ -54,6 +54,7 @@ export type Balance = {
   dueDate?: string;
   description?: string;
   period?: string;
+  concept?: string;
 };
 
 export type BalanceStatus = "positivo" | "cero" | "negativo" | "pending" | "partial" | "paid" | "overdue";

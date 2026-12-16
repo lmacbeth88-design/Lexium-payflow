@@ -78,6 +78,7 @@ export function getStudentSummaries(data: DashboardData): StudentSummary[] {
   const dueByStudent = new Map<string, number>();
 
   for (const balance of data.balances) {
+    if (!balance.studentId) continue;
     dueByStudent.set(
       balance.studentId,
       (dueByStudent.get(balance.studentId) ?? 0) + balanceDue(balance),

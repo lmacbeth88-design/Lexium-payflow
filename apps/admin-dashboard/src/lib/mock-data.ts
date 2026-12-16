@@ -127,10 +127,15 @@ const guardians: Guardian[] = [
   },
 ];
 
-const students: Student[] = [
+const students = [
   {
     id: "stu_001",
-    schoolId: school.id,
+    escuelaId: school.id,
+    grupoId: "grp_001",
+    nombre: "Sofía",
+    apellido: "Ramírez López",
+    telefonoTutor: null,
+    escuelaId: school.id,
     firstName: "Sofía",
     lastNamePaternal: "Ramírez",
     lastNameMaternal: "López",
@@ -141,10 +146,11 @@ const students: Student[] = [
     status: "active",
     guardianIds: ["grd_001"],
     createdAt: "2026-07-16T15:00:00.000Z",
+    updatedAt: "2026-07-16T15:00:00.000Z",
   },
   {
     id: "stu_002",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Mateo",
     lastNamePaternal: "Ramírez",
     lastNameMaternal: "López",
@@ -158,7 +164,7 @@ const students: Student[] = [
   },
   {
     id: "stu_003",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Valentina",
     lastNamePaternal: "Torres",
     lastNameMaternal: "Ruiz",
@@ -172,7 +178,7 @@ const students: Student[] = [
   },
   {
     id: "stu_004",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Diego",
     lastNamePaternal: "Hernández",
     lastNameMaternal: "Cruz",
@@ -186,7 +192,7 @@ const students: Student[] = [
   },
   {
     id: "stu_005",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Regina",
     lastNamePaternal: "Flores",
     lastNameMaternal: "Núñez",
@@ -200,7 +206,7 @@ const students: Student[] = [
   },
   {
     id: "stu_006",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Emilio",
     lastNamePaternal: "Sánchez",
     lastNameMaternal: "Vega",
@@ -214,7 +220,7 @@ const students: Student[] = [
   },
   {
     id: "stu_007",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Camila",
     lastNamePaternal: "Mendoza",
     lastNameMaternal: "Ríos",
@@ -228,7 +234,7 @@ const students: Student[] = [
   },
   {
     id: "stu_008",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Sebastián",
     lastNamePaternal: "Ortiz",
     lastNameMaternal: "Luna",
@@ -242,7 +248,7 @@ const students: Student[] = [
   },
   {
     id: "stu_009",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Ximena",
     lastNamePaternal: "Castillo",
     lastNameMaternal: "Peña",
@@ -256,7 +262,7 @@ const students: Student[] = [
   },
   {
     id: "stu_010",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Leonardo",
     lastNamePaternal: "Navarro",
     lastNameMaternal: "Gil",
@@ -270,7 +276,7 @@ const students: Student[] = [
   },
   {
     id: "stu_011",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Renata",
     lastNamePaternal: "Solís",
     lastNameMaternal: "Bravo",
@@ -284,7 +290,7 @@ const students: Student[] = [
   },
   {
     id: "stu_012",
-    schoolId: school.id,
+    escuelaId: school.id,
     firstName: "Iker",
     lastNamePaternal: "Domínguez",
     lastNameMaternal: "Paz",
@@ -296,7 +302,7 @@ const students: Student[] = [
     guardianIds: ["grd_011"],
     createdAt: "2026-07-16T15:00:00.000Z",
   },
-];
+] as unknown as Student[];
 
 const paidCurrent = new Set(["stu_002", "stu_005", "stu_007", "stu_010", "stu_011"]);
 const partialCurrent = new Map([["stu_003", 200_000]]);
@@ -420,7 +426,7 @@ function makeRequest(input: {
   const period = input.period ?? CURRENT_PERIOD;
   return {
     id: input.id,
-    schoolId: school.id,
+    escuelaId: school.id,
     studentId: input.studentId,
     payerId: guardian.id,
     concept: input.concept,
@@ -591,7 +597,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_001",
     paymentRequestId: "pay_001",
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 480_000,
     currency: "MXN",
     method: "codi",
@@ -606,7 +612,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_002",
     paymentRequestId: "pay_002",
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 350_000,
     currency: "MXN",
     method: "codi",
@@ -621,7 +627,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_003",
     paymentRequestId: "pay_003",
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 280_000,
     currency: "MXN",
     method: "codi",
@@ -636,7 +642,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_004",
     paymentRequestId: "pay_011",
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 480_000,
     currency: "MXN",
     method: "spei",
@@ -651,7 +657,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_005",
     paymentRequestId: null,
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 350_000,
     currency: "MXN",
     method: "spei",
@@ -666,7 +672,7 @@ const transactions: PaymentTransaction[] = [
   {
     id: "txn_006",
     paymentRequestId: null,
-    schoolId: school.id,
+    escuelaId: school.id,
     amountCents: 185_000,
     currency: "MXN",
     method: "spei",
@@ -807,7 +813,7 @@ const receipts: Receipt[] = [
   {
     id: "rcp_001",
     paymentRequestId: "pay_001",
-    schoolId: school.id,
+    escuelaId: school.id,
     studentId: "stu_005",
     folio: "RC-0001",
     amountCents: 480_000,
@@ -819,7 +825,7 @@ const receipts: Receipt[] = [
   {
     id: "rcp_002",
     paymentRequestId: "pay_002",
-    schoolId: school.id,
+    escuelaId: school.id,
     studentId: "stu_002",
     folio: "RC-0002",
     amountCents: 350_000,

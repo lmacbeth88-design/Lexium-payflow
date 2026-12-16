@@ -11,13 +11,13 @@ export type School = {
 
 export type Student = {
   id: string;
-  escuelaId?: string;
-  grupoId?: string;
-  nombre?: string;
-  apellido?: string;
-  telefonoTutor?: string | null;
-  createdAt?: string;
-  updatedAt?: string;
+  escuelaId: string;
+  grupoId: string;
+  nombre: string;
+  apellido: string;
+  telefonoTutor: string | null;
+  createdAt: string;
+  updatedAt: string;
   level?: string;
   status?: string;
   fullName?: string;

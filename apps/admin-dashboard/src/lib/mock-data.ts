@@ -29,6 +29,11 @@ const LEVEL_AMOUNT_CENTS: Record<string, number> = {
 const school: School = {
   id: "sch_benitojuarez",
   nombre: "Colegio Benito Juárez",
+  peyBankAccountId: null,
+  activa: true,
+  credencialesConfiguradas: false,
+  createdAt: "2026-11-01T00:00:00Z",
+  updatedAt: "2026-11-01T00:00:00Z",
 };
 
 const guardians: Guardian[] = [

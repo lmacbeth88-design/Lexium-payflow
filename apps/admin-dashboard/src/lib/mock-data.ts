@@ -1,7 +1,6 @@
 import type {
   Balance,
   DashboardData,
-  EducationLevel,
   Guardian,
   LedgerEntry,
   PaymentConcept,
@@ -20,7 +19,7 @@ export const PREVIOUS_PERIOD = "2026-10";
 export const CURRENT_DUE_DATE = "2026-11-10";
 export const PREVIOUS_DUE_DATE = "2026-10-10";
 
-const LEVEL_AMOUNT_CENTS: Record<EducationLevel, number> = {
+const LEVEL_AMOUNT_CENTS: Record<string, number> = {
   preescolar: 280_000,
   primaria: 350_000,
   secundaria: 420_000,

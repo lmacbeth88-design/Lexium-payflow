@@ -56,13 +56,13 @@ export const BALANCE_STATUS_TONE: Record<BalanceStatus, Tone> = {
 export const TRANSACTION_STATUS_LABEL: Record<PaymentTransactionStatus, string> = {
   pending: "Pendiente",
   confirmed: "Confirmada",
-  rejected: "Rechazada",
+  failed: "Rechazada",
 };
 
 export const TRANSACTION_STATUS_TONE: Record<PaymentTransactionStatus, Tone> = {
   pending: "warning",
   confirmed: "success",
-  rejected: "danger",
+  failed: "danger",
 };
 
 export const LEDGER_TYPE_LABEL: Record<LedgerEntryType, string> = {

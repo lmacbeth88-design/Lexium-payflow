@@ -23,6 +23,11 @@ export type Student = {
   fullName?: string;
   grade?: string;
   group?: string;
+  schoolId?: string;
+  firstName?: string;
+  lastNamePaternal?: string;
+  lastNameMaternal?: string;
+  guardianIds?: string[];
 };
 
 export type Guardian = {

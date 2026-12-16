@@ -44,7 +44,7 @@ export function qrMessage(row: PaymentRow): string {
     `Hola ${row.guardianName ?? "tutor"},`,
     `te compartimos el QR para pagar ${CONCEPT_LABEL[row.request.concept]} de ${row.studentName} por ${formatMoney(row.request.amountCents)}.`,
     `Referencia: ${row.request.reference}. Vence: ${formatDate(row.request.dueDate ?? "")}.`,
-    `Periodo: ${formatPeriod(row.request.period)}.`,
+    `Periodo: ${formatPeriod(row.request.period ?? "")}.`,
   ].join(" ");
 }
 
